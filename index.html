@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#09090f">
+<title>MyApp</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#09090f;color:#f0ede8;min-height:100vh;max-width:430px;margin:0 auto;padding-bottom:24px}
+input,button,select,textarea{font-family:inherit}
+button{cursor:pointer;border:none;outline:none}
+button:active{opacity:.7;transform:scale(.97)}
+select{cursor:pointer;outline:none}
+
+/* APP SWITCHER */
+.app-bar{display:flex;background:#09090f;position:sticky;top:0;z-index:30;border-bottom:1px solid #1a1a26;padding:0}
+.app-tab{flex:1;padding:14px 8px;font-size:13px;font-weight:700;background:none;color:#3a3a4a;border-bottom:3px solid transparent;transition:all .2s;letter-spacing:.3px}
+.app-tab.on{color:#f0ede8;border-bottom-color:#f0ede8}
+.app-tab .tab-icon{display:block;font-size:18px;margin-bottom:2px}
+
+/* SUB TABS */
+.sub-tabs{display:flex;overflow-x:auto;padding:0;background:#0f0f18;border-bottom:1px solid #1a1a26;position:sticky;z-index:20}
+.sub-tabs::-webkit-scrollbar{display:none}
+.sub-tab{padding:11px 14px;font-size:12px;font-weight:600;background:none;color:#444;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.sub-tab.on{color:#f0ede8;border-bottom-color:#f0ede8}
+
+/* NAV PILLS */
+.nav{display:flex;gap:5px;padding:10px 12px;overflow-x:auto;position:sticky;z-index:10;background:#09090f;border-bottom:1px solid #1a1a26}
+.nav::-webkit-scrollbar{display:none}
+.nav button{padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.nav button.on{background:#f0ede8;color:#09090f}
+.nav button:not(.on){background:#1a1a26;color:#666}
+
+.view{display:none;padding:14px}
+.view.on{display:block}
+
+/* CARDS */
+.card{background:#12121c;border-radius:16px;padding:14px;margin-bottom:11px;border:1px solid #1e1e2c}
+.card-accent{border-color:var(--accent-color,#3a3a4a)}
+
+/* BARS */
+.bar-wrap{height:5px;background:#1a1a26;border-radius:99px;overflow:hidden}
+.bar{height:100%;border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1);min-width:0}
+
+/* INPUTS */
+input,select,textarea{width:100%;background:#0d0d16;border:1px solid #1e1e2c;color:#f0ede8;border-radius:10px;padding:10px 12px;font-size:15px;margin-bottom:8px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#3a3a5a}
+.big-inp{font-size:22px;font-weight:700;letter-spacing:-.5px}
+select option{background:#12121c}
+.lbl{font-size:11px;color:#555;margin-bottom:5px;margin-top:2px;letter-spacing:.5px;text-transform:uppercase}
+
+/* BUTTONS */
+.main-btn{width:100%;padding:13px;border-radius:12px;font-size:14px;font-weight:700;color:#fff;letter-spacing:.3px;transition:opacity .15s}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.quick button{padding:5px 12px;border-radius:99px;background:#0d0d16;color:#888;font-size:12px;border:1px solid #1e1e2c;transition:all .15s}
+.quick button:active{background:#1e1e2c;color:#f0ede8}
+.date-btn{background:#0d0d16;color:#777;font-size:11px;padding:5px 10px;border-radius:99px;border:1px solid #1e1e2c}
+.seg{display:flex;gap:8px;margin-bottom:10px}
+.seg button{flex:1;padding:8px;border-radius:10px;font-size:13px;font-weight:600;background:#0d0d16;color:#555;border:1px solid #1e1e2c}
+.seg button.on{background:#f0ede8;color:#09090f;border-color:#f0ede8}
+
+/* ROWS */
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#12121c;border-radius:10px;margin-bottom:5px}
+.del{background:none;color:#2a2a3a;font-size:20px;padding:0 4px;line-height:1}
+.food-item{display:flex;align-items:flex-start;padding:7px 0;border-bottom:1px solid #1a1a26;gap:8px}
+.food-item:last-child{border-bottom:none}
+.food-meta{font-size:11px;color:#444;margin-top:2px}
+.free-badge{font-size:10px;font-weight:700;color:#22c55e;background:#22c55e18;padding:2px 7px;border-radius:99px}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.cat-btn{padding:9px 4px;border-radius:12px;background:#12121c;border:2px solid transparent;font-size:12px;font-weight:600;color:#555;text-align:center;transition:all .15s}
+.cat-btn .rem{font-size:10px;margin-top:2px;font-weight:400;opacity:.8}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+
+/* ERRAND */
+.errand-person{margin-bottom:10px;padding:10px;background:#0d0d16;border-radius:10px;border-left:3px solid #ec4899}
+.errand-item{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid #1a1a2688}
+.errand-item:last-child{border-bottom:none}
+.errand-item input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:#22c55e;margin:0}
+.errand-item.done .item-name{text-decoration:line-through;opacity:.4}
+
+/* FOOD */
+.pool-header{padding:12px 14px 6px}
+.menu-card{background:#12121c;border-radius:12px;padding:11px;margin-bottom:7px;border:1px solid #1e1e2c}
+
+/* TOAST */
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:99px;font-size:13px;font-weight:600;color:#fff;z-index:999;pointer-events:none;white-space:nowrap;box-shadow:0 4px 24px rgba(0,0,0,.6);opacity:0;transition:opacity .2s;max-width:90vw}
+#undo-bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1e1e2c;color:#f0ede8;padding:9px 16px;border-radius:99px;font-size:12px;display:none;align-items:center;gap:10px;z-index:50;box-shadow:0 4px 24px rgba(0,0,0,.6);white-space:nowrap;border:1px solid #2a2a3a}
+#undo-bar button{background:#f0ede8;color:#09090f;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700}
+#modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:flex-end;justify-content:center}
+#modal-bg.on{display:flex}
+#modal-box{background:#12121c;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:430px;max-height:92vh;overflow-y:auto;border:1px solid #1e1e2c;border-bottom:none}
+
+/* BOTTOM NAV */
+#bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:#0d0d16ee;backdrop-filter:blur(12px);border-top:1px solid #1e1e2c;z-index:40}
+#bottom-nav button{flex:1;padding:9px 4px 10px;background:none;color:#444;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+#bottom-nav button .bn-ic{font-size:19px;line-height:1}
+#bottom-nav button.on{color:#f0ede8}
+body{padding-bottom:74px}
+/* HOME */
+.home-add-btn{width:100%;padding:16px;border-radius:16px;background:linear-gradient(135deg,#f97316,#ec4899);color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 20px #f9731630;margin-bottom:12px}
+.home-chip{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;background:#12121c;border-radius:12px;margin-bottom:7px;border:1px solid #1e1e2c}
+
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="undo-bar"><span id="undo-msg"></span><button onclick="undo()">Undo</button></div>
+<div id="modal-bg" onclick="closeModal(event)"><div id="modal-box"><div id="modal-content"></div></div></div>
+
+<!-- APP BAR -->
+<div class="app-bar" style="display:none">
+  <button class="app-tab on" onclick="switchApp('budget',this)">
+    <span class="tab-icon">💰</span>Budget
+  </button>
+  <button class="app-tab" onclick="switchApp('food',this)">
+    <span class="tab-icon">🍽️</span>Food
+  </button>
+</div>
+
+<!-- ==================== BUDGET ==================== -->
+
+<!-- ==================== HOME (วันนี้) ==================== -->
+<div id="app-home">
+  <div style="padding:18px 14px 6px">
+    <div style="font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px" id="hm-date"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px">
+      <div><div style="font-size:11px;color:#555;margin-bottom:2px">🍚 กิน — เหลือวันนี้</div>
+      <div id="hm-gin" style="font-size:38px;font-weight:700;letter-spacing:-1.5px;color:#22c55e">+160</div>
+      <div id="hm-gin-sub" style="font-size:11px;color:#555;margin-top:2px"></div></div>
+      <div style="text-align:right"><div style="font-size:10px;color:#555">งบเดือนเหลือ</div>
+      <div id="hm-month" style="font-size:17px;font-weight:700">฿0</div></div>
+    </div>
+    <button class="home-add-btn" onclick="openQuickAdd()">➕ จดรายจ่าย</button>
+    <div id="hm-alerts"></div>
+    <div style="font-size:10px;color:#444;letter-spacing:1px;text-transform:uppercase;margin:10px 0 7px">🍽️ Food วันนี้</div>
+    <div id="hm-food"></div>
+    <div style="font-size:10px;color:#444;letter-spacing:1px;text-transform:uppercase;margin:12px 0 7px">รายการล่าสุด</div>
+    <div id="hm-recent"></div>
+  </div>
+</div>
+
+<!-- ==================== MORE (อื่นๆ) ==================== -->
+<div id="app-more" style="display:none">
+  <div style="padding:18px 14px">
+    <div style="font-size:15px;font-weight:700;margin-bottom:14px">⋯ อื่นๆ</div>
+    <div class="home-chip" onclick="goMore('saving')" style="cursor:pointer"><div><div style="font-size:14px">🏦 Saving</div><div style="font-size:11px;color:#555" id="more-sv-bal"></div></div><span style="color:#333">›</span></div>
+    <div class="home-chip" onclick="goMore('errand')" style="cursor:pointer"><div><div style="font-size:14px">🛒 รับฝากซื้อ</div><div style="font-size:11px;color:#555">รายการซื้อของให้คนอื่น</div></div><span style="color:#333">›</span></div>
+    <div class="home-chip" onclick="goMore('loans')" style="cursor:pointer"><div><div style="font-size:14px">🤝 เงินยืม</div><div style="font-size:11px;color:#555" id="more-loan-sub">ให้ยืม / ขอยืม</div></div><span style="color:#333">›</span></div>
+    <div class="home-chip" onclick="goMore('income')" style="cursor:pointer"><div><div style="font-size:14px">💵 รายได้เสริม</div><div style="font-size:11px;color:#555">แยกจากงบหลัก</div></div><span style="color:#333">›</span></div>
+    <div class="home-chip" onclick="goMore('recur')" style="cursor:pointer"><div><div style="font-size:14px">🔁 รายการประจำ</div><div style="font-size:11px;color:#555">ค่าเน็ต ค่า sub รายเดือน</div></div><span style="color:#333">›</span></div>
+    <div style="border-top:1px solid #1a1a26;margin:14px 0"></div>
+    <div class="home-chip" onclick="bOpenClose()" style="cursor:pointer"><div style="font-size:14px">📦 ปิดเดือน / Export สรุป</div><span style="color:#333">›</span></div>
+    <div class="home-chip" onclick="bOpenSettings()" style="cursor:pointer"><div style="font-size:14px">⚙️ ตั้งค่า / Backup</div><span style="color:#333">›</span></div>
+    <div class="home-chip" onclick="bShowChangelog()" style="cursor:pointer"><div style="font-size:14px">ⓘ เกี่ยวกับ / อัปเดต</div><span style="color:#333">›</span></div>
+  </div>
+</div>
+
+<div id="app-budget" style="display:none">
+  <!-- Header -->
+  <div style="padding:14px 14px 8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+      <div style="font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase">เดือนนี้</div>
+      <button onclick="bOpenSettings()" style="background:none;color:#444;font-size:16px;padding:2px 4px">⚙️</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+      <div>
+        <div id="bh-rem" style="font-size:32px;font-weight:700;letter-spacing:-1px">฿0</div>
+        <div id="bh-sub" style="font-size:11px;color:#555;margin-top:2px"></div>
+      </div>
+      <div id="bh-inc" style="display:none;background:#22c55e12;border:1px solid #22c55e25;border-radius:10px;padding:6px 11px;text-align:right">
+        <div style="font-size:10px;color:#22c55e;text-transform:uppercase;letter-spacing:.5px">รายได้เสริม</div>
+        <div id="bh-inc-amt" style="font-size:14px;font-weight:700;color:#22c55e"></div>
+      </div>
+    </div>
+    <div class="bar-wrap"><div id="bh-bar" class="bar" style="width:0%"></div></div>
+  </div>
+  <!-- Sub tabs -->
+  <div class="sub-tabs" style="top:57px">
+    <button class="sub-tab on" onclick="bGoTop('b-monthly',this)">📅 Monthly</button>
+    <button class="sub-tab" onclick="bGoTop('b-saving',this)">🏦 Saving</button>
+    <button class="sub-tab" onclick="bGoTop('b-errand',this)">🛒 รับฝากซื้อ</button>
+    <button onclick="bShowChangelog()" style="background:none;color:#444;font-size:11px;font-weight:700;padding:11px 12px;border:none;flex-shrink:0">ⓘ</button>
+  </div>
+
+  <!-- MONTHLY -->
+  <div id="b-monthly">
+    <div class="nav" style="top:105px" id="bnav-monthly">
+      <button class="on" onclick="bGoM('bm-dash',this)">🏠 หลัก</button>
+      <button onclick="bGoM('bm-add',this)">➕ เพิ่ม</button>
+      <button onclick="bGoM('bm-loans',this)">🤝 ยืม</button>
+      <button onclick="bGoM('bm-income',this)">💵 รายได้</button>
+      <button onclick="bGoM('bm-recur',this)">🔁 ประจำ</button>
+      <button onclick="bGoM('bm-hist',this)">📋 ประวัติ</button>
+    </div>
+    <div id="bm-dash" class="view on">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div><div style="font-size:11px;color:#555;margin-bottom:2px">🍚 กิน — วันนี้</div>
+          <div style="font-size:19px;font-weight:700">฿<span id="bd-s">0</span><span style="font-size:12px;color:#444;font-weight:400"> / <span id="bd-b">160</span></span></div></div>
+          <div style="text-align:right"><div id="bd-carry" style="font-size:10px;margin-bottom:2px"></div>
+          <div id="bd-diff" style="font-size:20px;font-weight:700;color:#22c55e">+160</div>
+          <div id="bd-lbl" style="font-size:10px;color:#555">เหลือ</div></div>
+        </div>
+        <div class="bar-wrap"><div id="bd-bar" class="bar" style="width:0%;background:#f97316"></div></div>
+        <div style="margin-top:6px;font-size:10px;color:#333;text-align:center">carry คำนวณอัตโนมัติ</div>
+      </div>
+      <div class="dash-grid" id="bdc"></div>
+      <div id="bpend" style="display:none"><div style="font-size:11px;color:#555;margin-bottom:7px">🤝 ค้างอยู่</div><div id="bpend-list"></div></div>
+      <div id="brecur-dues"></div>
+      <button onclick="bOpenClose()" style="width:100%;padding:10px;border-radius:12px;background:#12121c;color:#666;font-size:12px;font-weight:600;border:1px solid #1e1e2c;margin-top:4px">📦 ปิดเดือน / Export</button>
+    </div>
+    <div id="bm-add" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">เพิ่มรายการ</div>
+      <div class="cat-grid" id="bcg"></div>
+      <div class="card">
+        <div class="lbl">ชื่อรายการ</div>
+        <input id="ba-name" placeholder="เช่น ข้าวเที่ยง, น้ำดื่มฟรี">
+        <div class="lbl">จำนวนเงิน (0 = ฟรี)</div>
+        <input id="ba-amt" class="big-inp" type="number" placeholder="0" inputmode="decimal">
+        <div class="quick">
+          <button onclick="bqa(0)">ฟรี</button><button onclick="bqa(20)">20</button><button onclick="bqa(30)">30</button>
+          <button onclick="bqa(35)">35</button><button onclick="bqa(40)">40</button><button onclick="bqa(50)">50</button><button onclick="bqa(100)">100</button>
+        </div>
+        <div id="bsplit-wrap" style="display:none;margin-bottom:8px">
+          <div style="background:#22c55e0c;border:1px solid #22c55e22;border-radius:10px;padding:10px 12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <div style="font-size:12px;color:#22c55e;font-weight:600">💰 บันทึกเข้า Saving ด้วย</div>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="bsplit-check" onchange="bToggleSplit()" style="width:auto;margin:0;accent-color:#22c55e"><span style="font-size:12px;color:#555">เปิด</span></label>
+            </div>
+            <div id="bsplit-detail" style="display:none">
+              <div style="display:flex;align-items:center;gap:8px">
+                <input type="range" id="bsplit-pct" min="0" max="100" value="50" oninput="bUpdateSplitLbl()" style="flex:1;margin:0;padding:0;height:3px;accent-color:#22c55e">
+                <span id="bsplit-lbl" style="font-size:12px;font-weight:700;color:#22c55e;min-width:70px;text-align:right">50%=0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div class="lbl" style="margin:0">วันที่</div>
+          <button id="ba-date-btn" onclick="bToggleDate()" class="date-btn">วันนี้</button>
+        </div>
+        <div id="ba-date-wrap" style="display:none;margin-bottom:8px"><input id="ba-date" type="date" style="margin-bottom:0"></div>
+        <button id="ba-btn" class="main-btn" onclick="bAddTx()" style="background:#f97316">✓ เพิ่มรายการ</button>
+      </div>
+      <div id="brecent"></div>
+    </div>
+    <div id="bm-loans" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">🤝 เงินยืม</div>
+      <div class="card">
+        <div class="seg"><button id="blo-btn" class="on" onclick="bSetLT('out')">ให้ยืม</button><button id="bli-btn" onclick="bSetLT('in')">ขอยืม</button></div>
+        <input id="bl-name" placeholder="ชื่อคน"><input id="bl-amt" class="big-inp" type="number" placeholder="จำนวนเงิน" inputmode="decimal">
+        <button id="bl-btn" class="main-btn" onclick="bAddLoan()" style="background:#f97316">✓ บันทึก</button>
+      </div>
+      <div id="bloan-list"></div>
+    </div>
+    <div id="bm-income" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">💵 รายได้เสริม</div>
+      <div class="card">
+        <div class="lbl">ที่มา</div><input id="bi-name" placeholder="เช่น ล้างจาน, ขายของ">
+        <div class="lbl">จำนวนเงิน</div><input id="bi-amt" class="big-inp" type="number" placeholder="0" inputmode="decimal">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div class="lbl" style="margin:0">วันที่</div>
+          <button id="bi-date-btn" onclick="bToggleDateInc()" class="date-btn">วันนี้</button>
+        </div>
+        <div id="bi-date-wrap" style="display:none;margin-bottom:8px"><input id="bi-date" type="date" style="margin-bottom:0"></div>
+        <button class="main-btn" onclick="bAddInc()" style="background:#22c55e">✓ เพิ่มรายได้</button>
+      </div>
+      <div id="bi-total-box" style="display:none;background:#22c55e0c;border:1px solid #22c55e22;border-radius:14px;padding:12px;margin-bottom:10px">
+        <div style="font-size:10px;color:#22c55e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">รวมเดือนนี้</div>
+        <div id="bi-total" style="font-size:24px;font-weight:700;color:#22c55e"></div>
+      </div>
+      <div id="binc-list"></div>
+    </div>
+    <div id="bm-recur" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">🔁 รายการประจำ</div>
+      <div style="font-size:11px;color:#555;margin-bottom:10px">ตั้งล่วงหน้า แจ้งเตือนวันครบกำหนด</div>
+      <div class="card">
+        <input id="br-name" placeholder="เช่น เน็ตมือถือ, YouTube Premium">
+        <input id="br-amt" class="big-inp" type="number" placeholder="0" inputmode="decimal">
+        <select id="br-cat" style="margin-bottom:8px"></select>
+        <div class="lbl">วันครบกำหนด (วันที่ของเดือน)</div>
+        <input id="br-day" type="number" placeholder="1–31" min="1" max="31">
+        <button class="main-btn" onclick="bAddRecur()" style="background:#6366f1">✓ บันทึก</button>
+      </div>
+      <div id="brecur-list"></div>
+    </div>
+    <div id="bm-hist" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">📋 ประวัติทั้งหมด</div>
+      <div class="card" id="bhist-sum"></div>
+      <div id="bhist-tx" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- SAVING -->
+  <div id="b-saving" style="display:none">
+    <div style="padding:14px 14px 6px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px">
+        <div><div id="bsv-total" style="font-size:34px;font-weight:700;color:#22c55e;letter-spacing:-1px">฿0</div>
+        <div style="font-size:11px;color:#555;margin-top:2px">สะสมทั้งหมด</div></div>
+        <div style="text-align:right"><div style="font-size:10px;color:#555">เดือนนี้เก็บได้</div>
+        <div id="bsv-month" style="font-size:18px;font-weight:700;color:#22c55e">+0</div></div>
+      </div>
+      <div id="bsv-goal-wrap" style="display:none">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#555;margin-bottom:3px"><span>เป้าหมาย</span><span id="bsv-goal-pct"></span></div>
+        <div class="bar-wrap"><div id="bsv-goal-bar" class="bar" style="width:0%;background:#22c55e"></div></div>
+      </div>
+    </div>
+    <div class="nav" style="top:105px" id="bnav-saving">
+      <button class="on" onclick="bGoSV('bsv-dash',this)">🏦 ภาพรวม</button>
+      <button onclick="bGoSV('bsv-add',this)">➕ เพิ่ม/ถอน</button>
+      <button onclick="bGoSV('bsv-hist',this)">📋 ประวัติ</button>
+      <button onclick="bGoSV('bsv-goal',this)">🎯 เป้าหมาย</button>
+      <button onclick="bGoSV('bsv-export',this)">📤 Export</button>
+    </div>
+    <div id="bsv-dash" class="view on">
+      <div class="card" style="border-color:#22c55e22">
+        <div style="font-size:12px;color:#22c55e;font-weight:600;margin-bottom:8px">📅 เดือนนี้ — หมวด เก็บ</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:#666">Budget เก็บ</span><span id="bkeb-budget" style="font-size:13px;font-weight:600">0</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:#666">ใช้จาก เก็บ</span><span id="bkeb-spent" style="font-size:13px;font-weight:600;color:#f97316">0</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:12px;color:#666">เก็บสุทธิ</span><span id="bkeb-net" style="font-size:14px;font-weight:700;color:#22c55e">0</span></div>
+        <div class="bar-wrap"><div id="bkeb-bar" class="bar" style="width:0%;background:#22c55e"></div></div>
+      </div>
+      <div class="card" style="border-color:#22c55e22">
+        <div style="font-size:12px;color:#22c55e;font-weight:600;margin-bottom:6px">💳 ยอดเงินในธนาคาร</div>
+        <div style="display:flex;gap:7px"><input id="bsv-manual" type="number" placeholder="ยอดปัจจุบัน" style="margin:0;flex:1"><button onclick="bSetManual()" style="padding:10px 13px;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;font-size:13px;flex-shrink:0">ตั้งค่า</button></div>
+      </div>
+      <div style="font-size:11px;color:#555;margin-bottom:7px">รายการล่าสุด</div><div id="bsv-recent"></div>
+    </div>
+    <div id="bsv-add" class="view">
+      <div class="card">
+        <div class="seg"><button id="bsv-in" class="on" onclick="bSetSVT('in')">+ เพิ่มเงินเก็บ</button><button id="bsv-out" onclick="bSetSVT('out')">- ถอน</button></div>
+        <input id="bsv-name" placeholder="เช่น เก็บประจำเดือน, ซื้อคอม">
+        <input id="bsv-amt" class="big-inp" type="number" placeholder="0" inputmode="decimal">
+        <div class="quick"><button onclick="bsvqa(500)">500</button><button onclick="bsvqa(1000)">1,000</button><button onclick="bsvqa(2000)">2,000</button><button onclick="bsvqa(5000)">5,000</button></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div class="lbl" style="margin:0">วันที่</div>
+          <button id="bsv-date-btn" onclick="bToggleSVDate()" class="date-btn">วันนี้</button>
+        </div>
+        <div id="bsv-date-wrap" style="display:none;margin-bottom:8px"><input id="bsv-date" type="date" style="margin-bottom:0"></div>
+        <button id="bsv-add-btn" class="main-btn" onclick="bAddSVTx()" style="background:#22c55e">✓ บันทึก</button>
+      </div>
+    </div>
+    <div id="bsv-hist" class="view"><div style="font-size:14px;font-weight:600;margin-bottom:10px">ประวัติ Saving</div><div id="bsv-hist-list"></div></div>
+    <div id="bsv-goal" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">🎯 เป้าหมายการเก็บ</div>
+      <div class="card"><input id="bg-name" placeholder="เช่น ซื้อ iPad"><input id="bg-amt" class="big-inp" type="number" placeholder="0" inputmode="decimal">
+      <button class="main-btn" onclick="bSetGoal()" style="background:#22c55e">✓ ตั้งเป้าหมาย</button></div>
+      <div id="bgoal-display"></div>
+    </div>
+    <div id="bsv-export" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">📤 Export Saving</div>
+      <div class="card">
+        <div class="seg"><button class="on" id="bsve-all" onclick="bSetSVExp('all')">ทั้งหมด</button><button id="bsve-month" onclick="bSetSVExp('month')">เดือนนี้</button></div>
+        <button class="main-btn" onclick="bGenSVExport()" style="background:#22c55e">📋 Copy สรุป</button>
+      </div>
+      <div id="bsv-exp-preview"></div>
+    </div>
+  </div>
+
+  <!-- ERRAND -->
+  <div id="b-errand" style="display:none">
+    <div style="padding:12px 14px 6px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px">🛒 รับฝากซื้อ</div>
+      <div style="font-size:12px;color:#555">หักจาก <span style="color:#ec4899">🏠 ส่วนรวม</span></div></div>
+      <div style="text-align:right"><div style="font-size:10px;color:#555">ส่วนรวมเหลือ</div><div id="ber-rem" style="font-size:20px;font-weight:700;color:#ec4899">฿0</div></div>
+    </div>
+    <div class="nav" style="top:105px" id="bnav-errand">
+      <button class="on" onclick="bGoER('ber-list',this)">📋 รายการ</button>
+      <button onclick="bGoER('ber-add',this)">➕ เพิ่ม</button>
+      <button onclick="bGoER('ber-summary',this)">📊 สรุป</button>
+      <button onclick="bGoER('ber-export',this)">📤 Export</button>
+    </div>
+    <div id="ber-list" class="view on">
+      <div id="ber-unpaid-box" style="display:none;margin-bottom:10px">
+        <div style="font-size:11px;color:#f97316;font-weight:600;margin-bottom:6px">⚠️ ยังไม่ได้รับเงิน</div>
+        <div id="ber-unpaid-list"></div>
+      </div>
+      <div id="ber-days-list"></div>
+    </div>
+    <div id="ber-add" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">เพิ่มรายการรับฝากซื้อ</div>
+      <div class="card">
+        <div class="lbl">ชื่อคน</div><input id="ber-person" placeholder="เช่น พี่โดม, พี่บาส">
+        <div class="lbl">เงินที่รับมาล่วงหน้า (ถ้ามี)</div><input id="ber-prepaid" type="number" placeholder="0" inputmode="decimal">
+        <div class="lbl">ร้าน (ไม่บังคับ)</div><input id="ber-shop" placeholder="เช่น ตลาด, 7-11">
+        <div style="border-top:1px solid #1e1e2c;margin:6px 0 10px"></div>
+        <div class="lbl">ชื่อรายการ</div><input id="ber-item-name" placeholder="เช่น ต้มเลือดหมู">
+        <div class="lbl">ราคา</div>
+        <input id="ber-item-price" class="big-inp" type="number" placeholder="0" inputmode="decimal">
+        <div class="quick"><button onclick="berqa(20)">20</button><button onclick="berqa(30)">30</button><button onclick="berqa(35)">35</button><button onclick="berqa(40)">40</button><button onclick="berqa(50)">50</button><button onclick="berqa(65)">65</button><button onclick="berqa(100)">100</button></div>
+        <div class="lbl">หมายเหตุ (ไม่บังคับ)</div><input id="ber-item-note" placeholder="เช่น ไม่พริก, พิเศษ">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div class="lbl" style="margin:0">วันที่</div>
+          <button id="ber-date-btn" onclick="bToggleDateER()" class="date-btn">วันนี้</button>
+        </div>
+        <div id="ber-date-wrap" style="display:none;margin-bottom:8px"><input id="ber-date" type="date" style="margin-bottom:0"></div>
+        <button class="main-btn" onclick="bAddErrand()" style="background:#ec4899">✓ เพิ่มรายการ</button>
+      </div>
+      <div id="ber-persons-quick"></div>
+    </div>
+    <div id="ber-summary" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">📊 สรุปรายการ</div>
+      <div style="font-size:11px;color:#555;margin-bottom:10px">จัดกลุ่มตามร้าน</div>
+      <div id="ber-summary-content"></div>
+    </div>
+    <div id="ber-export" class="view">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">📤 Export</div>
+      <div class="card">
+        <div class="seg"><button class="on" id="ber-exp-today" onclick="bSetERExp('today')">วันนี้</button><button id="ber-exp-all" onclick="bSetERExp('all')">ทั้งหมด</button></div>
+        <button class="main-btn" onclick="bGenERExport()" style="background:#ec4899">📋 Copy รายงาน</button>
+      </div>
+      <div id="ber-exp-preview"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== FOOD ==================== -->
+<div id="app-food" style="display:none">
+  <!-- FOOD HOME (overview all pools) -->
+  <div id="food-home">
+    <div style="padding:18px 14px 6px">
+      <div style="font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">🍽️ Food — วันนี้</div>
+      <button class="home-add-btn" style="background:linear-gradient(135deg,#3b82f6,#a855f7)" onclick="fOpenQuickAdd()">➕ จดอาหาร</button>
+      <div id="fh-pools"></div>
+      <div style="font-size:10px;color:#444;letter-spacing:1px;text-transform:uppercase;margin:12px 0 7px">รายการวันนี้</div>
+      <div id="fh-today"></div>
+    </div>
+  </div>
+  <!-- FOOD DETAIL (per-pool, old UI) -->
+  <div id="food-detail" style="display:none">
+    <div style="padding:10px 14px 0"><button onclick="fBackHome()" style="background:#12121c;color:#888;font-size:12px;padding:6px 14px;border-radius:99px;border:1px solid #1e1e2c">‹ กลับภาพรวม</button></div>
+    <div class="sub-tabs" style="top:57px" id="food-pool-tabs"></div>
+    <div id="food-pool-sections"></div>
+  </div>
+</div>
+
+
+<!-- BOTTOM NAV -->
+<div id="bottom-nav">
+  <button class="on" id="bn-home" onclick="goTab('home')"><span class="bn-ic">🏠</span>วันนี้</button>
+  <button id="bn-budget" onclick="goTab('budget')"><span class="bn-ic">💰</span>Budget</button>
+  <button id="bn-food" onclick="goTab('food')"><span class="bn-ic">🍽️</span>Food</button>
+  <button id="bn-more" onclick="goTab('more')"><span class="bn-ic">⋯</span>อื่นๆ</button>
+</div>
+
+<script>
+// ============================================================
+// SHARED
+// ============================================================
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function isoDisp(iso){ if(!iso)return""; var p=iso.split("-"); return parseInt(p[2])+"/"+(parseInt(p[1]))+"/"+(parseInt(p[0])+543).toString().slice(-2); }
+function toast(msg,col){ var el=document.getElementById("toast"); el.textContent=msg; el.style.background=col||"#22c55e"; el.style.opacity="1"; clearTimeout(el._t); el._t=setTimeout(function(){el.style.opacity="0";},2400); }
+function openModal(h){ document.getElementById("modal-content").innerHTML=h; document.getElementById("modal-bg").classList.add("on"); }
+function closeModal(e){ if(!e||e.target===document.getElementById("modal-bg")) document.getElementById("modal-bg").classList.remove("on"); }
+var undoStack=[],undoTimer=null;
+function pushUndo(d,fn){ undoStack.push({d:d,fn:fn}); if(undoStack.length>20)undoStack.shift(); var b=document.getElementById("undo-bar"); document.getElementById("undo-msg").textContent=d; b.style.display="flex"; clearTimeout(undoTimer); undoTimer=setTimeout(function(){b.style.display="none";},5000); }
+function undo(){ if(!undoStack.length)return; var l=undoStack.pop(); l.fn(); bSave(); bRender(); document.getElementById("undo-bar").style.display="none"; toast("ยกเลิก: "+l.d,"#555"); }
+var curApp="budget";
+function switchApp(name,btn){ curApp=name; document.querySelectorAll(".app-tab").forEach(function(b){b.classList.remove("on");}); btn.classList.add("on"); document.getElementById("app-budget").style.display=name==="budget"?"block":"none"; document.getElementById("app-food").style.display=name==="food"?"block":"none"; if(name==="budget")bRender(); else fRender(); }
+
+// ===== SIMPLIFIED NAV (bottom) =====
+function goTab(name){
+  curApp=(name==="food")?"food":"budget";
+  ["home","budget","food","more"].forEach(function(n){
+    var el=document.getElementById("app-"+n); if(el)el.style.display=n===name?"block":"none";
+    var b=document.getElementById("bn-"+n); if(b)b.classList.toggle("on",n===name);
+  });
+  if(name==="food"){fRender();fRenderHome();} else bRender();
+  if(name==="home")renderHome();
+  if(name==="more")renderMore();
+  window.scrollTo(0,0);
+}
+function goMore(target){
+  goTab("budget");
+  if(target==="saving"){var b=document.querySelectorAll("#app-budget .sub-tab")[1];if(b)bGoTop("b-saving",b);}
+  else if(target==="errand"){var b=document.querySelectorAll("#app-budget .sub-tab")[2];if(b)bGoTop("b-errand",b);}
+  else{var b=document.querySelectorAll("#app-budget .sub-tab")[0];if(b)bGoTop("b-monthly",b);
+    var map={loans:"bm-loans",income:"bm-income",recur:"bm-recur"};
+    var navBtns=document.querySelectorAll("#bnav-monthly button");
+    var ids=["bm-dash","bm-add","bm-loans","bm-income","bm-recur","bm-hist"];
+    var i=ids.indexOf(map[target]); if(i>=0&&navBtns[i])bGoM(map[target],navBtns[i]);
+  }
+}
+function renderMore(){
+  var el=document.getElementById("more-sv-bal"); if(el)el.textContent="ยอดสะสม "+bSVBal().toLocaleString()+" บาท";
+  var pend=BS.loans.filter(function(l){return l.type==="out"&&!l.cancelled&&!l.settled;});
+  var ll=document.getElementById("more-loan-sub"); if(ll)ll.textContent=pend.length>0?("ค้างอยู่ "+pend.length+" รายการ"):"ให้ยืม / ขอยืม";
+}
+function renderHome(){
+  var mn=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."],now=new Date();
+  document.getElementById("hm-date").textContent="วันนี้ · "+now.getDate()+" "+mn[now.getMonth()]+" "+(now.getFullYear()+543);
+  var db=bGinBudget(),gs=bGinSpent(),diff=db-gs;
+  var g=document.getElementById("hm-gin");
+  g.textContent=(diff>=0?"+":"")+diff.toFixed(0); g.style.color=diff>=0?"#22c55e":"#ef4444";
+  document.getElementById("hm-gin-sub").textContent="ใช้ไป "+gs.toFixed(0)+" / "+db.toFixed(0)+(bCarry()!==0?" (carry "+(bCarry()>0?"+":"")+bCarry().toFixed(0)+")":"");
+  var ts=BS.tx.reduce(function(s,t){return s+t.amount;},0),ls=bLoanSpent();
+  document.getElementById("hm-month").textContent="฿"+(BS.totalIncome-ts-ls).toLocaleString();
+  // alerts (เฉพาะที่มีจริง)
+  var al=document.getElementById("hm-alerts"),ah="";
+  var td=now.getDate(),dues=BS.recur.filter(function(r){return r.dueDay===td;});
+  if(dues.length)ah+='<div class="home-chip" onclick="goMore(\'recur\')" style="border-color:#6366f130;cursor:pointer"><div style="font-size:13px;color:#a5b4fc">🔁 มีรายการประจำครบกำหนดวันนี้ '+dues.length+' รายการ</div><span style="color:#333">›</span></div>';
+  var owedTotal=0; BS.errands.forEach(function(e){var bt=e.items.filter(function(i){return i.bought;}).reduce(function(s,i){return s+i.price;},0),pt=e.items.filter(function(i){return i.paid;}).reduce(function(s,i){return s+i.price;},0)+(e.prepaid||0);if(bt-pt>0)owedTotal+=bt-pt;});
+  if(owedTotal>0)ah+='<div class="home-chip" onclick="goMore(\'errand\')" style="border-color:#f9731630;cursor:pointer"><div style="font-size:13px;color:#f97316">🛒 รับฝากซื้อ ค้างเงิน ฿'+owedTotal.toLocaleString()+'</div><span style="color:#333">›</span></div>';
+  al.innerHTML=ah;
+  // food quick
+  var fh="";
+  FPOOLS.forEach(function(p){var pl=FS.pools[p.key];fh+='<div class="home-chip" onclick="goFoodPool(\''+p.key+'\')" style="cursor:pointer"><div style="font-size:13px">'+(p.key==="jk"?"เจ้ากรม":p.key==="room"?"หน้าห้อง":"ผอ.")+'</div><span style="font-size:14px;font-weight:700;color:'+(pl.balance<0?"#ef4444":p.color)+'">฿'+pl.balance.toLocaleString()+'</span></div>';});
+  document.getElementById("hm-food").innerHTML=fh;
+  // recent 3
+  var rh="";
+  BS.tx.slice(0,3).forEach(function(t){rh+='<div class="home-chip"><div><div style="font-size:13px">'+t.name+'</div><div style="font-size:10px;color:#444">'+bCat(t.cat).label+' · '+isoDisp(t.dateKey)+'</div></div>'+(t.amount===0?'<span class="free-badge">ฟรี</span>':'<span style="font-size:13px;font-weight:600">'+t.amount+'</span>')+'</div>';});
+  document.getElementById("hm-recent").innerHTML=rh||'<div style="text-align:center;color:#333;padding:14px;font-size:12px">ยังไม่มีรายการวันนี้</div>';
+}
+function goFoodPool(pk){ goTab("food"); fOpenDetail(pk); }
+function fOpenDetail(pk){ document.getElementById("food-home").style.display="none"; document.getElementById("food-detail").style.display="block"; fSwitchPool(pk); }
+function fBackHome(){ document.getElementById("food-detail").style.display="none"; document.getElementById("food-home").style.display="block"; fRenderHome(); }
+function fRenderHome(){
+  var ph="";
+  FPOOLS.forEach(function(p){var pl=FS.pools[p.key];var todaySpent=0;var day=pl.days.find(function(d){return d.date===todayISO();});if(day)todaySpent=day.items.filter(function(i){return !i.absent;}).reduce(function(s,i){return s+i.price;},0);
+    ph+='<div class="home-chip" onclick="fOpenDetail(\''+p.key+'\')" style="cursor:pointer;border-left:3px solid '+p.color+'"><div><div style="font-size:13px;font-weight:600">'+(p.key==="jk"?"เจ้ากรม":p.key==="room"?"หน้าห้อง":"ผอ.")+'</div><div style="font-size:10px;color:#555">วันนี้ใช้ '+todaySpent+'</div></div><div style="text-align:right"><span style="font-size:15px;font-weight:700;color:'+(pl.balance<0?"#ef4444":p.color)+'">฿'+pl.balance.toLocaleString()+'</span><div style="font-size:9px;color:#444">คงเหลือ</div></div></div>';});
+  document.getElementById("fh-pools").innerHTML=ph;
+  var th="",today=todayISO();
+  FPOOLS.forEach(function(p){var pl=FS.pools[p.key];var day=pl.days.find(function(d){return d.date===today;});if(!day||!day.items.length)return;
+    day.items.forEach(function(item){
+      if(item.absent){th+='<div class="home-chip" style="border-color:#6366f125"><div style="font-size:12px;color:#a5b4fc">📝 '+(p.key==="jk"?"เจ้ากรม":p.key==="room"?"หน้าห้อง":"ผอ.")+' — ไม่มา/ไม่ได้ซื้อ</div><button class="del" onclick="fDelFood(\''+p.key+'\',\''+today+'\','+item.id+');fRenderHome()">×</button></div>';return;}
+      th+='<div class="home-chip"><div><div style="font-size:13px">'+item.name+'</div><div style="font-size:10px;color:#444">'+(p.key==="jk"?"เจ้ากรม":p.key==="room"?"หน้าห้อง":"ผอ.")+' · '+(item.meal==="morning"?"🌄 เช้า":"🌞 เที่ยง")+(item.place?" · 📍"+item.place:"")+'</div></div><div style="display:flex;align-items:center;gap:6px">'+(item.price===0?'<span class="free-badge">ฟรี</span>':'<span style="font-size:13px;font-weight:600">฿'+item.price+'</span>')+'<button class="del" onclick="fDelFood(\''+p.key+'\',\''+today+'\','+item.id+');fRenderHome()">×</button></div></div>';
+    });});
+  document.getElementById("fh-today").innerHTML=th||'<div style="text-align:center;color:#333;padding:14px;font-size:12px">ยังไม่มีรายการวันนี้</div>';
+}
+var fqPool="jk",fqMeal="morning";
+function fOpenQuickAdd(){
+  var pools=FPOOLS.map(function(p){return '<button id="fq-pool-'+p.key+'" onclick="fqPickPool(\''+p.key+'\')" style="flex:1;padding:9px 4px;border-radius:10px;font-size:12px;font-weight:600;background:'+(p.key===fqPool?p.color+'20':'#0d0d16')+';border:1px solid '+(p.key===fqPool?p.color:'#1e1e2c')+';color:'+(p.key===fqPool?p.color:'#555')+'">'+(p.key==="jk"?"เจ้ากรม":p.key==="room"?"หน้าห้อง":"ผอ.")+'</button>';}).join('');
+  var menus=(FS.menus[fqPool]||[]);
+  var menuChips=menus.length?'<div style="font-size:10px;color:#555;margin-bottom:5px">สมุดเมนู</div><div class="quick" id="fq-menus">'+menus.map(function(m){return '<button onclick="fqFromMenu(\''+m.id+'\')">'+m.name+' '+m.price+'</button>';}).join('')+'</div>':'<div id="fq-menus"></div>';
+  openModal('<div style="font-size:15px;font-weight:700;margin-bottom:12px">➕ จดอาหาร</div>'
+    +'<div style="display:flex;gap:6px;margin-bottom:10px" id="fq-pools">'+pools+'</div>'
+    +'<div class="seg"><button class="on" id="fq-m-morning" onclick="fqPickMeal(\'morning\')">🌄 เช้า</button><button id="fq-m-noon" onclick="fqPickMeal(\'noon\')">🌞 เที่ยง</button></div>'
+    +menuChips
+    +'<input id="fq-name" placeholder="ชื่ออาหาร">'
+    +'<input id="fq-price" class="big-inp" type="number" placeholder="0 (เว้นว่าง = ฟรี)" inputmode="decimal">'
+    +'<div class="quick"><button onclick="fqAmt(0)">ฟรี</button><button onclick="fqAmt(20)">20</button><button onclick="fqAmt(25)">25</button><button onclick="fqAmt(30)">30</button><button onclick="fqAmt(35)">35</button><button onclick="fqAmt(40)">40</button><button onclick="fqAmt(50)">50</button></div>'
+    +'<input id="fq-place" placeholder="📍 สถานที่ (ไม่บังคับ)">'
+    +'<button class="main-btn" id="fq-btn" onclick="fqSubmit()" style="background:'+fCfg(fqPool).color+'">✓ บันทึก</button>'
+    +'<button onclick="fqMarkAbsent()" style="width:100%;padding:9px;border-radius:12px;background:#1a1a26;color:#555;font-size:12px;border:1px solid #1e1e2c;margin-top:6px">📝 บันทึกว่าไม่มา / ไม่ได้ซื้อวันนี้</button>'
+    +'<button onclick="closeModal()" style="width:100%;padding:10px;border-radius:12px;background:none;color:#555;font-size:13px;margin-top:4px">ยกเลิก</button>');
+}
+function fqPickPool(pk){ fqPool=pk; fOpenQuickAdd(); }
+function fqPickMeal(m){ fqMeal=m; document.getElementById("fq-m-morning").classList.toggle("on",m==="morning"); document.getElementById("fq-m-noon").classList.toggle("on",m==="noon"); }
+function fqAmt(v){ var el=document.getElementById("fq-price"); if(el)el.value=v; }
+function fqFromMenu(mid){ var m=(FS.menus[fqPool]||[]).find(function(x){return x.id===mid;}); if(!m)return; document.getElementById("fq-name").value=m.name; document.getElementById("fq-price").value=m.price; document.getElementById("fq-place").value=m.place||""; }
+function fqSubmit(){
+  var name=document.getElementById("fq-name").value.trim(),price=parseFloat(document.getElementById("fq-price").value);
+  if(isNaN(price))price=0;
+  if(!name){toast("กรอกชื่ออาหารด้วย","#ef4444");return;}
+  var day=fGetDay(fqPool,todayISO());
+  day.items.push({id:Date.now(),meal:fqMeal,name:name,price:price,place:document.getElementById("fq-place").value.trim(),note:""});
+  FS.pools[fqPool].balance-=price;
+  fSave(); closeModal(); fRenderHome(); toast("✓ "+name+(price===0?" (ฟรี)":"  ฿"+price));
+}
+function fqMarkAbsent(){
+  var day=fGetDay(fqPool,todayISO());
+  day.items.push({id:Date.now(),meal:"absent",name:"ไม่มา / ไม่ได้ซื้อ",price:0,place:"",note:"",absent:true});
+  fSave(); closeModal(); fRenderHome(); toast("✓ บันทึกว่าไม่มาแล้ว","#6366f1");
+}
+
+function openQuickAdd(){
+  var cats=BS.cats.map(function(c){return '<button class="cat-btn" id="qa-cat-'+c.key+'" onclick="qaPick(\''+c.key+'\')" style="background:'+(c.key===qaCat?c.color+'20':'#12121c')+';border-color:'+(c.key===qaCat?c.color:'transparent')+';color:'+(c.key===qaCat?c.color:'#555')+'">'+c.label+'<div class="rem">'+bRem(c.key).toLocaleString()+'</div></button>';}).join('');
+  openModal('<div style="font-size:15px;font-weight:700;margin-bottom:12px">➕ จดรายจ่าย</div>'
+    +'<div class="cat-grid" id="qa-cats">'+cats+'</div>'
+    +'<input id="qa-name" placeholder="ชื่อรายการ เช่น ข้าวเที่ยง">'
+    +'<input id="qa-amt" class="big-inp" type="number" placeholder="0 (เว้นว่าง = ฟรี)" inputmode="decimal">'
+    +'<div class="quick"><button onclick="qaAmt(0)">ฟรี</button><button onclick="qaAmt(20)">20</button><button onclick="qaAmt(30)">30</button><button onclick="qaAmt(35)">35</button><button onclick="qaAmt(40)">40</button><button onclick="qaAmt(50)">50</button><button onclick="qaAmt(100)">100</button></div>'
+    +'<button class="main-btn" id="qa-btn" onclick="qaSubmit()" style="background:'+bCat(qaCat).color+'">✓ บันทึก</button>'
+    +'<button onclick="closeModal()" style="width:100%;padding:10px;border-radius:12px;background:none;color:#555;font-size:13px;margin-top:6px">ยกเลิก</button>');
+  setTimeout(function(){var el=document.getElementById("qa-name");if(el)el.focus();},100);
+}
+var qaCat="gin";
+function qaPick(k){ qaCat=k; BS.cats.forEach(function(c){var b=document.getElementById("qa-cat-"+c.key);if(b){var sel=c.key===k;b.style.background=sel?c.color+"20":"#12121c";b.style.borderColor=sel?c.color:"transparent";b.style.color=sel?c.color:"#555";}}); var btn=document.getElementById("qa-btn"); if(btn)btn.style.background=bCat(k).color; }
+function qaAmt(v){ var el=document.getElementById("qa-amt"); if(el)el.value=v; }
+function qaSubmit(){
+  var name=document.getElementById("qa-name").value.trim(),amt=parseFloat(document.getElementById("qa-amt").value);
+  if(isNaN(amt))amt=0;
+  if(!name){toast("ใส่ชื่อรายการด้วย","#ef4444");return;}
+  var snap=JSON.stringify(BS);
+  BS.tx.unshift({id:Date.now(),cat:qaCat,name:name,amount:amt,dateKey:todayISO()});
+  bSave(); closeModal(); renderHome(); bRender();
+  pushUndo("เพิ่ม "+name+(amt>0?" "+amt:" (ฟรี)"),function(){BS=JSON.parse(snap);renderHome();});
+  toast("✓ "+name+(amt===0?" (ฟรี)":"  "+amt));
+}
+
+// ============================================================
+// BUDGET STATE
+// ============================================================
+function bNewState(){ return {tx:[],loans:[],inc:[],totalIncome:11000,cats:[{key:"gin",label:"🍚 กิน",budget:4800,color:"#f97316",daily:160},{key:"keb",label:"💰 เก็บ",budget:2000,color:"#22c55e"},{key:"fum",label:"✨ ฟุ่ม",budget:1500,color:"#a855f7"},{key:"lng",label:"📈 ลง",budget:1500,color:"#3b82f6"},{key:"sr",label:"🏠 ส่วนรวม",budget:500,color:"#ec4899"},{key:"hai",label:"🤍 ให้",budget:700,color:"#14b8a6"}],recur:[],archives:[],saving:{balance:0,tx:[],goal:null},errands:[]}; }
+function bMigrate(d){ if(!d||typeof d!=="object")return bNewState(); ["tx","loans","inc","recur","archives","errands"].forEach(function(k){if(!d[k])d[k]=[];}); if(!d.totalIncome)d.totalIncome=11000; if(!d.cats||!d.cats.length)d.cats=bNewState().cats; if(!d.saving)d.saving={balance:0,tx:[],goal:null}; if(!d.saving.tx)d.saving.tx=[]; if(d.saving.balance===undefined)d.saving.balance=0; var em={"gin":"🍚 กิน","keb":"💰 เก็บ","fum":"✨ ฟุ่ม","lng":"📈 ลง","sr":"🏠 ส่วนรวม","hai":"🤍 ให้"}; d.cats.forEach(function(c){if(c.key==="gin"&&!c.daily)c.daily=160; if(em[c.key]&&!c.label.match(/\p{Emoji}/u))c.label=em[c.key];}); d.loans.forEach(function(l){if(l.cancelled===undefined)l.cancelled=false;}); return d; }
+function bLoadState(){ try{var d=JSON.parse(localStorage.getItem("bdg6")||"null");return d?bMigrate(d):bNewState();}catch(e){return bNewState();} }
+var BS=bLoadState();
+var bSelCat="gin",bLoanT="out",bSVType="in",bSVExp="all",bBudgetTop="b-monthly",bERExp="today";
+var bShowDate=false,bShowIncDate=false,bShowSVDate=false,bShowERDate=false;
+
+function bSave(){ try{localStorage.setItem("bdg6",JSON.stringify(BS));}catch(e){} }
+function bCat(k){ return BS.cats.find(function(c){return c.key===k;})||{budget:0,color:"#666",label:k,daily:160}; }
+function bSpent(k){ return BS.tx.filter(function(t){return t.cat===k;}).reduce(function(s,t){return s+t.amount;},0); }
+function bRem(k){ return bCat(k).budget-bSpent(k); }
+function bLoanSpent(){ return BS.loans.filter(function(l){return l.type==="out"&&!l.cancelled;}).reduce(function(s,l){return s+l.amount;},0); }
+function bExtraTot(){ return BS.inc.reduce(function(s,i){return s+i.amount;},0); }
+function bSVBal(){ return BS.saving.balance; }
+function bSVMonth(){ var ym=todayISO().slice(0,7); return BS.saving.tx.filter(function(t){return (t.dateKey||"").slice(0,7)===ym;}).reduce(function(s,t){return s+(t.type==="in"?t.amount:-t.amount);},0); }
+function bKebSpent(){ var ym=todayISO().slice(0,7); return BS.tx.filter(function(t){return t.cat==="keb"&&(t.dateKey||"").slice(0,7)===ym;}).reduce(function(s,t){return s+t.amount;},0); }
+function bCarry(){ var daily=bCat("gin").daily||160,g={},today=todayISO(),carry=0; BS.tx.filter(function(t){return t.cat==="gin";}).forEach(function(t){var dk=t.dateKey||today;g[dk]=(g[dk]||0)+t.amount;}); Object.keys(g).sort().forEach(function(dk){if(dk<today)carry=(daily+carry)-g[dk];}); return carry; }
+function bGinBudget(){ return (bCat("gin").daily||160)+bCarry(); }
+function bGinSpent(){ return BS.tx.filter(function(t){return t.cat==="gin"&&t.dateKey===todayISO();}).reduce(function(s,t){return s+t.amount;},0); }
+function bTxPrice(amt){ return amt===0?'<span class="free-badge">ฟรี</span>':'<span style="font-size:14px;font-weight:600">'+amt+'</span>'; }
+function bToggleDate(){ bShowDate=!bShowDate; document.getElementById("ba-date-wrap").style.display=bShowDate?"block":"none"; document.getElementById("ba-date-btn").textContent=bShowDate?"ยกเลิก":"วันนี้"; if(bShowDate&&!document.getElementById("ba-date").value)document.getElementById("ba-date").value=todayISO(); }
+function bToggleDateInc(){ bShowIncDate=!bShowIncDate; document.getElementById("bi-date-wrap").style.display=bShowIncDate?"block":"none"; document.getElementById("bi-date-btn").textContent=bShowIncDate?"ยกเลิก":"วันนี้"; if(bShowIncDate&&!document.getElementById("bi-date").value)document.getElementById("bi-date").value=todayISO(); }
+function bToggleSVDate(){ bShowSVDate=!bShowSVDate; document.getElementById("bsv-date-wrap").style.display=bShowSVDate?"block":"none"; document.getElementById("bsv-date-btn").textContent=bShowSVDate?"ยกเลิก":"วันนี้"; if(bShowSVDate&&!document.getElementById("bsv-date").value)document.getElementById("bsv-date").value=todayISO(); }
+function bToggleDateER(){ bShowERDate=!bShowERDate; document.getElementById("ber-date-wrap").style.display=bShowERDate?"block":"none"; document.getElementById("ber-date-btn").textContent=bShowERDate?"ยกเลิก":"วันนี้"; if(bShowERDate&&!document.getElementById("ber-date").value)document.getElementById("ber-date").value=todayISO(); }
+function bGetDate(show,inputId){ return show?(document.getElementById(inputId).value||todayISO()):todayISO(); }
+function bResetDate(showVar,wrapId,btnId,inputId){ if(showVar==="bShowDate")bShowDate=false; else if(showVar==="bShowIncDate")bShowIncDate=false; else if(showVar==="bShowSVDate")bShowSVDate=false; else if(showVar==="bShowERDate")bShowERDate=false; document.getElementById(wrapId).style.display="none"; document.getElementById(btnId).textContent="วันนี้"; }
+function bqa(v){ document.getElementById("ba-amt").value=v; bUpdateSplitLbl(); }
+function bsvqa(v){ document.getElementById("bsv-amt").value=v; }
+function berqa(v){ document.getElementById("ber-item-price").value=v; }
+function bToggleSplit(){ document.getElementById("bsplit-detail").style.display=document.getElementById("bsplit-check").checked?"block":"none"; bUpdateSplitLbl(); }
+function bUpdateSplitLbl(){ if(!document.getElementById("bsplit-check").checked)return; var a=parseFloat(document.getElementById("ba-amt").value)||0,p=parseInt(document.getElementById("bsplit-pct").value)||50; document.getElementById("bsplit-lbl").textContent=p+"%="+Math.round(a*p/100); }
+function bSetLT(t){ bLoanT=t; document.getElementById("blo-btn").classList.toggle("on",t==="out"); document.getElementById("bli-btn").classList.toggle("on",t==="in"); document.getElementById("bl-btn").style.background=t==="out"?"#f97316":"#22c55e"; }
+function bSetSVT(t){ bSVType=t; document.getElementById("bsv-in").classList.toggle("on",t==="in"); document.getElementById("bsv-out").classList.toggle("on",t==="out"); document.getElementById("bsv-add-btn").style.background=t==="in"?"#22c55e":"#ef4444"; document.getElementById("bsv-add-btn").textContent=t==="in"?"✓ บันทึกเพิ่มเงิน":"✓ บันทึกถอนเงิน"; }
+function bSetSVExp(m){ bSVExp=m; document.getElementById("bsve-all").classList.toggle("on",m==="all"); document.getElementById("bsve-month").classList.toggle("on",m==="month"); }
+function bSetERExp(m){ bERExp=m; document.getElementById("ber-exp-today").classList.toggle("on",m==="today"); document.getElementById("ber-exp-all").classList.toggle("on",m==="all"); }
+function bPickCat(k){ bSelCat=k; if(document.getElementById("bsplit-check")){document.getElementById("bsplit-check").checked=false;document.getElementById("bsplit-detail").style.display="none";} bRender(); }
+function bMoveToSaving(k){ var r=bRem(k); if(r<=0){toast("ไม่มีเงินเหลือ","#ef4444");return;} if(!confirm("โอน "+r.toLocaleString()+" บาทจาก "+bCat(k).label+" เข้า Saving?"))return; var snap=JSON.stringify(BS); BS.tx.unshift({id:Date.now(),cat:k,name:"โอนเข้า Saving",amount:r,dateKey:todayISO()}); BS.saving.tx.unshift({id:Date.now()+1,name:"รับจาก "+bCat(k).label,amount:r,type:"in",dateKey:todayISO()}); BS.saving.balance+=r; bSave();bRender(); pushUndo("โอน "+r+" เข้า Saving",function(){BS=JSON.parse(snap);}); toast("โอน "+r.toLocaleString()+" เข้า Saving","#22c55e"); }
+
+// NAV
+function bGoTop(name,btn){ bBudgetTop=name; document.querySelectorAll("#app-budget .sub-tab").forEach(function(b){b.classList.remove("on");}); btn.classList.add("on"); document.getElementById("b-monthly").style.display=name==="b-monthly"?"block":"none"; document.getElementById("b-saving").style.display=name==="b-saving"?"block":"none"; document.getElementById("b-errand").style.display=name==="b-errand"?"block":"none"; bRender(); }
+function bGoM(id,btn){ document.querySelectorAll("#b-monthly .view").forEach(function(v){v.classList.remove("on");}); document.querySelectorAll("#bnav-monthly button").forEach(function(b){b.classList.remove("on");}); document.getElementById(id).classList.add("on"); btn.classList.add("on"); bRender(); }
+function bGoSV(id,btn){ document.querySelectorAll("#b-saving .view").forEach(function(v){v.classList.remove("on");}); document.querySelectorAll("#bnav-saving button").forEach(function(b){b.classList.remove("on");}); document.getElementById(id).classList.add("on"); btn.classList.add("on"); bRender(); }
+function bGoER(id,btn){ document.querySelectorAll("#b-errand .view").forEach(function(v){v.classList.remove("on");}); document.querySelectorAll("#bnav-errand button").forEach(function(b){b.classList.remove("on");}); document.getElementById(id).classList.add("on"); btn.classList.add("on"); bRender(); }
+function bShowChangelog(){ openModal('<div style="font-size:15px;font-weight:700;margin-bottom:12px">ⓘ Budget v3.3</div><div style="font-size:12px;color:#555;margin-bottom:12px">ฟีเจอร์ที่มีอยู่</div>'+["Carry กิน คำนวณอัตโนมัติ","รายการราคา 0 (ฟรี) ได้","รายได้เสริมแยกจากงบหลัก","วันที่ในทุก category","ระบบรับฝากซื้อ จัดกลุ่มตามร้าน","Undo ทุกการกระทำ","รายการประจำ แจ้งเตือนครบกำหนด"].map(function(c,i){return '<div style="display:flex;gap:8px;padding:8px;background:#0d0d1688;border-radius:8px;border-left:2px solid #22c55e;margin-bottom:6px"><span style="font-size:11px;font-weight:700;color:#22c55e;flex-shrink:0">'+(i+1)+'</span><span style="font-size:12px;line-height:1.5">'+c+'</span></div>';}).join('')+'<button onclick="closeModal()" style="width:100%;padding:11px;border-radius:12px;background:#f0ede8;color:#09090f;font-weight:700;font-size:14px;margin-top:8px">ปิด</button>'); }
+
+// RENDER BUDGET
+function bRender(){
+  if(curApp!=="budget")return;
+  var ts=BS.tx.reduce(function(s,t){return s+t.amount;},0),ls=bLoanSpent(),et=bExtraTot();
+  document.getElementById("bh-rem").textContent="฿"+(BS.totalIncome-ts-ls).toLocaleString();
+  document.getElementById("bh-sub").textContent="ใช้ไป "+ts.toLocaleString()+(ls>0?" + ยืม "+ls.toLocaleString():"")+" / "+BS.totalIncome.toLocaleString();
+  var pct=Math.min(100,((ts+ls)/BS.totalIncome)*100),hb=document.getElementById("bh-bar"); hb.style.width=pct+"%"; hb.style.background=pct>90?"#ef4444":"linear-gradient(90deg,#f97316,#a855f7)";
+  if(et>0){document.getElementById("bh-inc").style.display="block";document.getElementById("bh-inc-amt").textContent="+"+et.toLocaleString();}else document.getElementById("bh-inc").style.display="none";
+  var db=bGinBudget(),gs=bGinSpent(),diff=db-gs,carry=bCarry();
+  document.getElementById("bd-s").textContent=gs.toFixed(0); document.getElementById("bd-b").textContent=db.toFixed(0);
+  document.getElementById("bd-diff").textContent=(diff>=0?"+":"")+diff.toFixed(0); document.getElementById("bd-diff").style.color=diff>=0?"#22c55e":"#ef4444";
+  document.getElementById("bd-lbl").textContent=diff>=0?"เหลือ":"เกิน";
+  var cl=document.getElementById("bd-carry"); cl.textContent=carry!==0?"carry "+(carry>0?"+":"")+carry.toFixed(0):""; cl.style.color=carry>=0?"#22c55e":"#ef4444";
+  document.getElementById("bd-bar").style.width=Math.min(100,(gs/Math.max(1,db))*100)+"%"; document.getElementById("bd-bar").style.background=diff<0?"#ef4444":"#f97316";
+  document.getElementById("ber-rem").textContent="฿"+bRem("sr").toLocaleString();
+  // cat grid
+  var dc=document.getElementById("bdc"); dc.innerHTML="";
+  BS.cats.filter(function(c){return c.key!=="gin";}).forEach(function(cat){ var s=bSpent(cat.key),r=bRem(cat.key),p=Math.min(100,(s/cat.budget)*100); var sv=cat.key==="keb"?'<div style="font-size:9px;color:#22c55e;margin-top:2px">Saving: '+bSVBal().toLocaleString()+'</div>':''; var mb=r>0?'<button onclick="bMoveToSaving(\''+cat.key+'\')" style="margin-top:7px;width:100%;padding:4px;border-radius:7px;background:#22c55e10;color:#22c55e;font-size:10px;font-weight:600;border:1px solid #22c55e20">→ Saving '+r.toLocaleString()+'</button>':''; dc.innerHTML+='<div style="background:#12121c;border-radius:13px;padding:12px;border:1px solid '+cat.color+'18"><div style="font-size:12px;margin-bottom:5px">'+cat.label+'</div><div style="font-size:18px;font-weight:700;letter-spacing:-.5px">'+r.toLocaleString()+'</div><div style="font-size:10px;color:#444;margin-bottom:5px">/ '+cat.budget.toLocaleString()+'</div><div class="bar-wrap"><div class="bar" style="width:'+p+'%;background:'+(p>90?"#ef4444":cat.color)+'"></div></div>'+sv+mb+'</div>'; });
+  // pending loans
+  var pend=BS.loans.filter(function(l){return l.type==="out"&&!l.cancelled&&!l.settled;}),pb=document.getElementById("bpend"),pl=document.getElementById("bpend-list");
+  if(pend.length>0){pb.style.display="block";pl.innerHTML="";pend.forEach(function(l){pl.innerHTML+='<div class="row" style="border:1px solid #f9731620"><div><div style="font-size:13px">'+l.name+'</div><div style="font-size:10px;color:#555">'+isoDisp(l.dateKey||"")+'</div></div><div style="display:flex;align-items:center;gap:7px"><span style="font-size:13px;font-weight:700;color:#f97316">-'+l.amount.toLocaleString()+'</span><button style="background:#22c55e18;color:#22c55e;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:600" onclick="bSettle('+l.id+')">คืนแล้ว</button><button class="del" onclick="bCancelLoan('+l.id+')">×</button></div></div>';});}else pb.style.display="none";
+  // recur dues
+  var td=new Date().getDate(),dues=BS.recur.filter(function(r){return r.dueDay===td;}),de=document.getElementById("brecur-dues");
+  if(dues.length>0){var dh='<div style="background:#6366f10e;border:1px solid #6366f125;border-radius:13px;padding:11px;margin-bottom:10px"><div style="font-size:11px;color:#a5b4fc;font-weight:600;margin-bottom:7px">🔁 ครบกำหนดวันนี้</div>';dues.forEach(function(r){dh+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><div><div style="font-size:13px">'+r.name+'</div><div style="font-size:10px;color:#555">'+bCat(r.cat).label+'</div></div><div style="display:flex;align-items:center;gap:7px"><span style="font-size:13px;font-weight:600">'+r.amount+'</span><button onclick="bAddRecurNow(\''+r.id+'\')" style="background:#6366f1;color:#fff;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:600">+เพิ่ม</button></div></div>';});dh+='</div>';de.innerHTML=dh;}else de.innerHTML="";
+  // cat buttons
+  var cg=document.getElementById("bcg");cg.innerHTML="";BS.cats.forEach(function(cat){var r=bRem(cat.key),sel=cat.key===bSelCat;cg.innerHTML+='<button class="cat-btn" onclick="bPickCat(\''+cat.key+'\')" style="background:'+(sel?cat.color+'20':'#12121c')+';border-color:'+(sel?cat.color:'transparent')+';color:'+(sel?cat.color:'#555')+'">'+cat.label+'<div class="rem">'+r.toLocaleString()+'</div></button>';});
+  document.getElementById("ba-btn").style.background=bCat(bSelCat).color||"#f97316";
+  document.getElementById("bsplit-wrap").style.display=bSelCat==="keb"?"block":"none";
+  // recent
+  var rec=BS.tx.filter(function(t){return t.cat===bSelCat;}).slice(0,5),rl=document.getElementById("brecent");rl.innerHTML="";
+  if(rec.length){rl.innerHTML='<div style="font-size:11px;color:#444;margin-bottom:6px;margin-top:4px">ล่าสุด</div>';rec.forEach(function(t){rl.innerHTML+='<div class="row"><div><div style="font-size:13px">'+t.name+'</div><div style="font-size:10px;color:#444">'+isoDisp(t.dateKey)+'</div></div><div style="display:flex;align-items:center;gap:6px">'+bTxPrice(t.amount)+'<button class="del" onclick="bDelTx('+t.id+')">×</button></div></div>';});}
+  // loans
+  var ll=document.getElementById("bloan-list");ll.innerHTML="";BS.loans.forEach(function(l){var gone=l.settled||l.cancelled,sc=l.cancelled?"#444":l.type==="out"?"#f97316":"#22c55e",st=l.cancelled?"ยกเลิก":l.settled?"คืนแล้ว":l.type==="out"?"ให้ยืม":"ขอยืม";ll.innerHTML+='<div class="row" style="opacity:'+(gone?.4:1)+';border:1px solid '+(gone?"#1e1e2c":l.type==="out"?"#f9731620":"#22c55e20")+'"><div><div style="font-size:13px;text-decoration:'+(gone?"line-through":"none")+'">'+l.name+'</div><div style="font-size:10px;color:#444">'+st+' · '+isoDisp(l.dateKey||"")+'</div></div><div style="display:flex;align-items:center;gap:6px"><span style="font-size:13px;font-weight:700;color:'+sc+'">'+(l.type==="out"?"-":"+")+l.amount.toLocaleString()+'</span>'+(!gone&&l.type==="out"?'<button style="background:#22c55e18;color:#22c55e;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:600" onclick="bSettle('+l.id+')">คืนแล้ว</button>':'')+(!gone?'<button class="del" onclick="bCancelLoan('+l.id+')">×</button>':'')+'</div></div>';});
+  // income
+  var et2=bExtraTot(),itb=document.getElementById("bi-total-box");if(et2>0){itb.style.display="block";document.getElementById("bi-total").textContent="+"+et2.toLocaleString();}else itb.style.display="none";
+  var il=document.getElementById("binc-list");il.innerHTML="";BS.inc.forEach(function(i){il.innerHTML+='<div class="row"><div><div style="font-size:13px">'+i.name+'</div><div style="font-size:10px;color:#444">'+isoDisp(i.dateKey||"")+'</div></div><span style="font-size:13px;font-weight:700;color:#22c55e">+'+i.amount.toLocaleString()+'</span></div>';});
+  // recur
+  var rcat=document.getElementById("br-cat");if(rcat){rcat.innerHTML="";BS.cats.forEach(function(c){rcat.innerHTML+='<option value="'+c.key+'">'+c.label+'</option>';});}
+  var rl2=document.getElementById("brecur-list");if(rl2){rl2.innerHTML="";if(!BS.recur.length)rl2.innerHTML='<div style="text-align:center;color:#333;padding:24px">ยังไม่มีรายการประจำ</div>';else BS.recur.forEach(function(r){rl2.innerHTML+='<div class="row" style="border:1px solid #6366f118"><div><div style="font-size:13px">'+r.name+'</div><div style="font-size:10px;color:#444">'+bCat(r.cat).label+' · วันที่ '+r.dueDay+'</div></div><div style="display:flex;align-items:center;gap:6px"><span style="font-size:13px;font-weight:600">'+r.amount+'</span><button onclick="bAddRecurNow(\''+r.id+'\')" style="background:#6366f110;color:#a5b4fc;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:600">+เพิ่ม</button><button class="del" onclick="bDelRecur(\''+r.id+'\')">×</button></div></div>';});}
+  // history
+  var hs=document.getElementById("bhist-sum");hs.innerHTML="";BS.cats.forEach(function(c){var s=bSpent(c.key),p=Math.min(100,Math.round((s/c.budget)*100));hs.innerHTML+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><div style="width:60px;font-size:12px">'+c.label.replace(/^\S+\s/,'')+'</div><div style="flex:1" class="bar-wrap"><div class="bar" style="width:'+p+'%;background:'+(p>100?"#ef4444":c.color)+'"></div></div><div style="width:85px;text-align:right;font-size:11px"><b>'+s.toLocaleString()+'</b><span style="color:#444"> /'+c.budget.toLocaleString()+'</span></div></div>';});
+  var ht=document.getElementById("bhist-tx");ht.innerHTML="";if(!BS.tx.length){ht.innerHTML='<div style="text-align:center;color:#333;padding:30px">ยังไม่มีรายการ</div>';return;}
+  var grp={};BS.tx.forEach(function(t){var dk=t.dateKey||"";if(!grp[dk])grp[dk]=[];grp[dk].push(t);});
+  Object.keys(grp).sort(function(a,b){return b>a?1:-1;}).forEach(function(dk){var dt=grp[dk].reduce(function(s,t){return s+t.amount;},0);ht.innerHTML+='<div style="font-size:11px;color:#444;margin:10px 0 5px;display:flex;justify-content:space-between"><span>'+isoDisp(dk)+'</span><span>'+dt.toLocaleString()+'</span></div>';grp[dk].forEach(function(t){var c=bCat(t.cat);ht.innerHTML+='<div class="row"><div style="display:flex;align-items:center;gap:8px"><div style="width:7px;height:7px;border-radius:50%;background:'+c.color+';flex-shrink:0"></div><div><div style="font-size:13px">'+t.name+'</div><div style="font-size:10px;color:#444">'+c.label+'</div></div></div><div style="display:flex;align-items:center;gap:6px">'+bTxPrice(t.amount)+'<button class="del" onclick="bDelTx('+t.id+')">×</button></div></div>';});});
+  // saving
+  var bal=bSVBal(),sm=bSVMonth();document.getElementById("bsv-total").textContent="฿"+bal.toLocaleString();document.getElementById("bsv-month").textContent=(sm>=0?"+":"")+sm.toLocaleString();document.getElementById("bsv-month").style.color=sm>=0?"#22c55e":"#ef4444";
+  var gw=document.getElementById("bsv-goal-wrap");if(BS.saving.goal){gw.style.display="block";var gp=Math.min(100,Math.round((bal/BS.saving.goal.amount)*100));document.getElementById("bsv-goal-pct").textContent=BS.saving.goal.name+" · "+gp+"%";document.getElementById("bsv-goal-bar").style.width=gp+"%";}else gw.style.display="none";
+  var kb=bCat("keb").budget,ks=bKebSpent(),kn=kb-ks;document.getElementById("bkeb-budget").textContent=kb.toLocaleString();document.getElementById("bkeb-spent").textContent=ks.toLocaleString();document.getElementById("bkeb-net").textContent=kn.toLocaleString();document.getElementById("bkeb-net").style.color=kn>=0?"#22c55e":"#ef4444";document.getElementById("bkeb-bar").style.width=Math.min(100,Math.round((ks/Math.max(1,kb))*100))+"%";
+  var sr=document.getElementById("bsv-recent");sr.innerHTML="";BS.saving.tx.slice(0,5).forEach(function(t){sr.innerHTML+='<div class="row" style="border:1px solid '+(t.type==="in"?"#22c55e20":"#ef444420")+'"><div><div style="font-size:13px">'+t.name+'</div><div style="font-size:10px;color:#444">'+isoDisp(t.dateKey||"")+'</div></div><div style="display:flex;align-items:center;gap:6px"><span style="font-size:13px;font-weight:700;color:'+(t.type==="in"?"#22c55e":"#ef4444")+'">'+(t.type==="in"?"+":"-")+t.amount.toLocaleString()+'</span><button class="del" onclick="bDelSVTx('+t.id+')">×</button></div></div>';});
+  var sh=document.getElementById("bsv-hist-list");sh.innerHTML="";if(!BS.saving.tx.length)sh.innerHTML='<div style="text-align:center;color:#333;padding:30px">ยังไม่มีรายการ</div>';else{var rb=bal;BS.saving.tx.forEach(function(t){sh.innerHTML+='<div class="row" style="border:1px solid '+(t.type==="in"?"#22c55e20":"#ef444420")+'"><div><div style="font-size:13px">'+t.name+'</div><div style="font-size:10px;color:#444">'+isoDisp(t.dateKey||"")+' · ยอด '+rb.toLocaleString()+'</div></div><div style="display:flex;align-items:center;gap:6px"><span style="font-size:13px;font-weight:700;color:'+(t.type==="in"?"#22c55e":"#ef4444")+'">'+(t.type==="in"?"+":"-")+t.amount.toLocaleString()+'</span><button class="del" onclick="bDelSVTx('+t.id+')">×</button></div></div>';rb-=(t.type==="in"?t.amount:-t.amount);});}
+  var gd=document.getElementById("bgoal-display");gd.innerHTML="";if(BS.saving.goal){var g=BS.saving.goal,gb=bSVBal(),gp2=Math.min(100,Math.round((gb/g.amount)*100));gd.innerHTML='<div class="card" style="border-color:#22c55e20;margin-top:4px"><div style="font-size:14px;font-weight:700;margin-bottom:4px">🎯 '+g.name+'</div><div style="font-size:12px;color:#555;margin-bottom:8px">'+gb.toLocaleString()+' / '+g.amount.toLocaleString()+' ('+gp2+'%)</div><div class="bar-wrap" style="height:8px"><div class="bar" style="height:8px;width:'+gp2+'%;background:#22c55e"></div></div><div style="font-size:11px;color:#555;margin-top:6px">ยังขาด '+(g.amount-gb).toLocaleString()+'</div><button onclick="bClearGoal()" style="margin-top:8px;background:#ef444418;color:#ef4444;padding:5px 12px;border-radius:99px;font-size:11px;font-weight:600">ลบเป้าหมาย</button></div>';document.getElementById("bg-name").value=g.name;document.getElementById("bg-amt").value=g.amount;}
+  // errand
+  bRenderErrand();
+}
+
+function bRenderErrand(){
+  var owedMap={};BS.errands.forEach(function(e){var bt=e.items.filter(function(i){return i.bought;}).reduce(function(s,i){return s+i.price;},0),pt=e.items.filter(function(i){return i.paid;}).reduce(function(s,i){return s+i.price;},0)+(e.prepaid||0),owed=bt-pt;if(owed>0){if(!owedMap[e.person])owedMap[e.person]=0;owedMap[e.person]+=owed;}});
+  var ub=document.getElementById("ber-unpaid-box"),ul=document.getElementById("ber-unpaid-list");
+  if(Object.keys(owedMap).length>0){ub.style.display="block";ul.innerHTML="";Object.keys(owedMap).forEach(function(p){ul.innerHTML+='<div class="row" style="border:1px solid #f9731620"><div style="font-size:13px">'+p+'</div><span style="font-size:13px;font-weight:700;color:#f97316">ค้าง ฿'+owedMap[p].toLocaleString()+'</span></div>';});}else ub.style.display="none";
+  var dl=document.getElementById("ber-days-list");dl.innerHTML="";
+  if(!BS.errands.length){dl.innerHTML='<div style="text-align:center;color:#333;padding:30px">ยังไม่มีรายการ<br><span style="font-size:11px">กด ➕ เพิ่ม เพื่อเริ่ม</span></div>';return;}
+  var dayG={};BS.errands.forEach(function(e){var dk=e.dateKey||todayISO();if(!dayG[dk])dayG[dk]=[];dayG[dk].push(e);});
+  Object.keys(dayG).sort(function(a,b){return b>a?1:-1;}).forEach(function(dk){
+    var dayTotal=dayG[dk].reduce(function(s,e){return s+e.items.reduce(function(ss,i){return ss+i.price;},0);},0);
+    dl.innerHTML+='<div class="card" style="border-color:#1e1e2c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px"><div style="font-size:13px;font-weight:700">'+isoDisp(dk)+'</div><div style="font-size:12px;color:#ec4899;font-weight:600">฿'+dayTotal.toLocaleString()+'</div></div>';
+    dayG[dk].forEach(function(e){
+      var total=e.items.reduce(function(s,i){return s+i.price;},0),bt=e.items.filter(function(i){return i.bought;}).reduce(function(s,i){return s+i.price;},0),owed=bt-((e.items.filter(function(i){return i.paid;}).reduce(function(s,i){return s+i.price;},0))+(e.prepaid||0));
+      dl.innerHTML+='<div class="errand-person"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><div><div style="font-size:13px;font-weight:600">'+e.person+(e.shop?' <span style="font-size:10px;color:#666">@ '+e.shop+'</span>':'')+'</div>'+(e.prepaid>0?'<div style="font-size:10px;color:#22c55e">รับมา ฿'+e.prepaid+'</div>':'')+'</div><div style="text-align:right">'+(owed>0?'<div style="font-size:11px;font-weight:700;color:#f97316">ค้าง ฿'+owed.toLocaleString()+'</div>':'')+'<button onclick="bDelErrand(\''+e.id+'\')" style="background:none;color:#333;font-size:10px;padding:1px 4px">ลบ</button></div></div>';
+      e.items.forEach(function(item){dl.innerHTML+='<div class="errand-item'+(item.bought?" done":"")+'"><input type="checkbox"'+(item.bought?" checked":"")+' onchange="bToggleBought(\''+e.id+'\',\''+item.id+'\')"><div style="flex:1"><span class="item-name" style="font-size:12px">'+item.name+(item.note?' <span style="font-size:10px;color:#555">('+item.note+')</span>':'')+'</span></div><span style="font-size:12px;font-weight:600;'+(item.bought?"opacity:.4":"")+'">฿'+item.price+'</span>'+(item.bought?'<button onclick="bTogglePaid(\''+e.id+'\',\''+item.id+'\')" style="'+(item.paid?"background:#22c55e18;color:#22c55e":"background:#f9731618;color:#f97316")+';padding:2px 7px;border-radius:99px;font-size:10px;font-weight:600">'+(item.paid?"จ่ายแล้ว":"รับเงิน?")+'</button>':'')+'<button onclick="bDelErrandItem(\''+e.id+'\',\''+item.id+'\')" class="del">×</button></div>';});
+      dl.innerHTML+='</div>';
+    });
+    dl.innerHTML+='</div>';
+  });
+  // summary
+  var sc=document.getElementById("ber-summary-content");sc.innerHTML="";if(!BS.errands.length){sc.innerHTML='<div style="text-align:center;color:#333;padding:30px">ยังไม่มีรายการ</div>';return;}
+  var sg={"(ไม่ระบุร้าน)":[]};BS.errands.forEach(function(e){var s=e.shop||"(ไม่ระบุร้าน)";if(!sg[s])sg[s]=[];sg[s].push(e);});
+  Object.keys(sg).forEach(function(shop){var errands=sg[shop];if(!errands.length)return;var st=errands.reduce(function(s,e){return s+e.items.reduce(function(ss,i){return ss+i.price;},0);},0);sc.innerHTML+='<div style="background:#12121c;border-radius:12px;padding:11px;margin-bottom:7px;border-left:2px solid #6366f1"><div style="display:flex;justify-content:space-between;margin-bottom:7px"><div style="font-size:12px;font-weight:700;color:#a5b4fc">'+(shop==="(ไม่ระบุร้าน)"?"รายการทั่วไป":"🏪 "+shop)+'</div><span style="font-size:12px;font-weight:700">฿'+st.toLocaleString()+'</span></div>';errands.forEach(function(e){var tot=e.items.reduce(function(s,i){return s+i.price;},0);sc.innerHTML+='<div style="margin-bottom:5px"><div style="font-size:12px;font-weight:600">'+e.person+(e.prepaid>0?' <span style="font-size:10px;color:#22c55e">(รับมา ฿'+e.prepaid+')</span>':'')+'</div>';e.items.forEach(function(item){sc.innerHTML+='<div style="font-size:11px;color:#666;padding:1px 0 1px 10px">'+(item.bought?"✓ ":"○ ")+item.name+' ฿'+item.price+(item.note?' ('+item.note+')':'')+'</div>';});sc.innerHTML+='<div style="font-size:11px;color:#f97316;text-align:right">฿'+tot.toLocaleString()+'</div></div>';});sc.innerHTML+='</div>';});
+  // persons quick
+  var persons=[...new Set(BS.errands.map(function(e){return e.person;}))].slice(0,6),rp=document.getElementById("ber-persons-quick");rp.innerHTML="";
+  if(persons.length){rp.innerHTML='<div style="font-size:11px;color:#444;margin-bottom:6px;margin-top:4px">ชื่อที่ใช้บ่อย</div><div style="display:flex;gap:5px;flex-wrap:wrap">'+persons.map(function(p){return '<button onclick="document.getElementById(\'ber-person\').value=\''+p+'\'" style="padding:4px 10px;border-radius:99px;background:#12121c;color:#666;font-size:11px;border:1px solid #1e1e2c">'+p+'</button>';}).join('')+'</div>';}
+}
+
+// BUDGET ACTIONS
+function bAddTx(){ var name=document.getElementById("ba-name").value.trim(),amt=parseFloat(document.getElementById("ba-amt").value);if(isNaN(amt))amt=0;if(!name){toast("ใส่ชื่อรายการด้วย","#ef4444");return;}var dk=bGetDate(bShowDate,"ba-date"),sv=0,snap=JSON.stringify(BS);if(bSelCat==="keb"&&document.getElementById("bsplit-check").checked){var pct=parseInt(document.getElementById("bsplit-pct").value)||50;sv=Math.round(amt*pct/100);}BS.tx.unshift({id:Date.now(),cat:bSelCat,name:name,amount:amt,dateKey:dk});if(sv>0){BS.saving.tx.unshift({id:Date.now()+1,name:name+" (auto)",amount:sv,type:"in",dateKey:dk});BS.saving.balance+=sv;}document.getElementById("ba-name").value="";document.getElementById("ba-amt").value="";if(document.getElementById("bsplit-check")){document.getElementById("bsplit-check").checked=false;document.getElementById("bsplit-detail").style.display="none";}bResetDate("bShowDate","ba-date-wrap","ba-date-btn","ba-date");bSave();bRender();pushUndo("เพิ่ม "+name+(amt>0?" "+amt:"(ฟรี)"),function(){BS=JSON.parse(snap);});toast("✓ "+name+(amt===0?" (ฟรี)":"  "+amt)); }
+function bDelTx(id){ var t=BS.tx.find(function(x){return x.id===id;});if(!t)return;var snap=JSON.stringify(BS);BS.tx=BS.tx.filter(function(x){return x.id!==id;});bSave();bRender();pushUndo("ลบ "+t.name,function(){BS=JSON.parse(snap);}); }
+function bAddLoan(){ var name=document.getElementById("bl-name").value.trim(),amt=parseFloat(document.getElementById("bl-amt").value);if(!name||isNaN(amt)||amt<=0){toast("กรอกข้อมูลให้ครบ","#ef4444");return;}var snap=JSON.stringify(BS);BS.loans.unshift({id:Date.now(),name:name,amount:amt,type:bLoanT,dateKey:todayISO(),settled:false,cancelled:false});document.getElementById("bl-name").value="";document.getElementById("bl-amt").value="";bSave();bRender();pushUndo("ยืม "+name,function(){BS=JSON.parse(snap);});toast("✓ บันทึก"+(bLoanT==="out"?"ให้ยืม":"ยืม")+" "+amt); }
+function bSettle(id){ var snap=JSON.stringify(BS);for(var i=0;i<BS.loans.length;i++){if(BS.loans[i].id===id)BS.loans[i].settled=true;}bSave();bRender();pushUndo("คืนเงิน",function(){BS=JSON.parse(snap);});toast("✓ คืนแล้ว!"); }
+function bCancelLoan(id){ var snap=JSON.stringify(BS);for(var i=0;i<BS.loans.length;i++){if(BS.loans[i].id===id)BS.loans[i].cancelled=true;}bSave();bRender();pushUndo("ยกเลิกยืม",function(){BS=JSON.parse(snap);});toast("ยกเลิก","#555"); }
+function bAddInc(){ var name=document.getElementById("bi-name").value.trim(),amt=parseFloat(document.getElementById("bi-amt").value);if(!name||isNaN(amt)||amt<=0){toast("กรอกข้อมูลให้ครบ","#ef4444");return;}var dk=bGetDate(bShowIncDate,"bi-date"),snap=JSON.stringify(BS);BS.inc.unshift({id:Date.now(),name:name,amount:amt,dateKey:dk});document.getElementById("bi-name").value="";document.getElementById("bi-amt").value="";bResetDate("bShowIncDate","bi-date-wrap","bi-date-btn","bi-date");bSave();bRender();pushUndo("รายได้ "+name,function(){BS=JSON.parse(snap);});toast("✓ +"+amt); }
+function bAddRecur(){ var name=document.getElementById("br-name").value.trim(),amt=parseFloat(document.getElementById("br-amt").value),cat=document.getElementById("br-cat").value,day=parseInt(document.getElementById("br-day").value);if(!name||isNaN(amt)||amt<=0||isNaN(day)||day<1||day>31){toast("กรอกข้อมูลให้ครบ","#ef4444");return;}BS.recur.push({id:Date.now().toString(),name:name,amount:amt,cat:cat,dueDay:day});document.getElementById("br-name").value="";document.getElementById("br-amt").value="";document.getElementById("br-day").value="";bSave();bRender();toast("✓ บันทึกรายการประจำ","#6366f1"); }
+function bAddRecurNow(rid){ var r=BS.recur.find(function(x){return x.id===rid;});if(!r)return;var snap=JSON.stringify(BS);BS.tx.unshift({id:Date.now(),cat:r.cat,name:r.name+" (ประจำ)",amount:r.amount,dateKey:todayISO()});bSave();bRender();pushUndo("เพิ่ม "+r.name,function(){BS=JSON.parse(snap);});toast("✓ "+r.name+" "+r.amount); }
+function bDelRecur(rid){ BS.recur=BS.recur.filter(function(r){return r.id!==rid;});bSave();bRender(); }
+function bAddSVTx(){ var name=document.getElementById("bsv-name").value.trim(),amt=parseFloat(document.getElementById("bsv-amt").value);if(!name||isNaN(amt)||amt<=0){toast("กรอกข้อมูลให้ครบ","#ef4444");return;}var dk=bGetDate(bShowSVDate,"bsv-date"),snap=JSON.stringify(BS);BS.saving.tx.unshift({id:Date.now(),name:name,amount:amt,type:bSVType,dateKey:dk});BS.saving.balance+=(bSVType==="in"?amt:-amt);if(BS.saving.balance<0)BS.saving.balance=0;document.getElementById("bsv-name").value="";document.getElementById("bsv-amt").value="";bResetDate("bShowSVDate","bsv-date-wrap","bsv-date-btn","bsv-date");bSave();bRender();pushUndo((bSVType==="in"?"เพิ่ม":"ถอน")+" Saving "+amt,function(){BS=JSON.parse(snap);});toast((bSVType==="in"?"✓ +":"✓ -")+amt); }
+function bDelSVTx(id){ var tx=BS.saving.tx.find(function(t){return t.id===id;});if(!tx)return;var snap=JSON.stringify(BS);BS.saving.balance-=(tx.type==="in"?tx.amount:-tx.amount);if(BS.saving.balance<0)BS.saving.balance=0;BS.saving.tx=BS.saving.tx.filter(function(t){return t.id!==id;});bSave();bRender();pushUndo("ลบ Saving",function(){BS=JSON.parse(snap);}); }
+function bSetManual(){ var v=parseFloat(document.getElementById("bsv-manual").value);if(isNaN(v)||v<0){toast("กรอกตัวเลข","#ef4444");return;}var snap=JSON.stringify(BS),old=BS.saving.balance;BS.saving.balance=v;BS.saving.tx.unshift({id:Date.now(),name:"ตั้งยอด (จาก "+old.toLocaleString()+")",amount:Math.abs(v-old),type:v>=old?"in":"out",dateKey:todayISO()});document.getElementById("bsv-manual").value="";bSave();bRender();pushUndo("ตั้งยอด Saving",function(){BS=JSON.parse(snap);});toast("✓ ตั้งยอด "+v.toLocaleString(),"#22c55e"); }
+function bSetGoal(){ var name=document.getElementById("bg-name").value.trim(),amt=parseFloat(document.getElementById("bg-amt").value);if(!name||isNaN(amt)||amt<=0){toast("กรอกข้อมูลให้ครบ","#ef4444");return;}BS.saving.goal={name:name,amount:amt};bSave();bRender();toast("✓ ตั้งเป้า "+amt.toLocaleString()); }
+function bClearGoal(){ BS.saving.goal=null;bSave();bRender();toast("ลบเป้าหมาย","#555"); }
+function bAddErrand(){ var person=document.getElementById("ber-person").value.trim(),prepaid=parseFloat(document.getElementById("ber-prepaid").value)||0,shop=document.getElementById("ber-shop").value.trim(),itemName=document.getElementById("ber-item-name").value.trim(),price=parseFloat(document.getElementById("ber-item-price").value)||0,note=document.getElementById("ber-item-note").value.trim();if(!person||!itemName){toast("ใส่ชื่อคนและรายการด้วย","#ef4444");return;}var dk=bGetDate(bShowERDate,"ber-date"),snap=JSON.stringify(BS);var newItem={id:Date.now().toString(),name:itemName,price:price,note:note,bought:false,paid:false};var ex=BS.errands.find(function(e){return e.person===person&&e.dateKey===dk&&(e.shop||"")===(shop||"");});if(ex){ex.items.push(newItem);}else{BS.errands.unshift({id:Date.now().toString(),dateKey:dk,person:person,prepaid:prepaid,shop:shop,items:[newItem]});}if(price>0)BS.tx.unshift({id:Date.now()+1,cat:"sr",name:person+": "+itemName,amount:price,dateKey:dk});document.getElementById("ber-item-name").value="";document.getElementById("ber-item-price").value="";document.getElementById("ber-item-note").value="";bResetDate("bShowERDate","ber-date-wrap","ber-date-btn","ber-date");bSave();bRender();pushUndo("เพิ่ม "+itemName,function(){BS=JSON.parse(snap);});toast("✓ "+person+" — "+itemName+(price>0?" ฿"+price:"")); }
+function bToggleBought(eid,iid){ var e=BS.errands.find(function(x){return x.id===eid;});if(!e)return;var item=e.items.find(function(x){return x.id===iid;});if(item){item.bought=!item.bought;if(!item.bought)item.paid=false;}bSave();bRender(); }
+function bTogglePaid(eid,iid){ var e=BS.errands.find(function(x){return x.id===eid;});if(!e)return;var item=e.items.find(function(x){return x.id===iid;});if(item)item.paid=!item.paid;bSave();bRender(); }
+function bDelErrandItem(eid,iid){ var e=BS.errands.find(function(x){return x.id===eid;});if(!e)return;var item=e.items.find(function(x){return x.id===iid;});var snap=JSON.stringify(BS);if(item)BS.tx=BS.tx.filter(function(t){return!(t.cat==="sr"&&t.name===e.person+": "+item.name&&t.amount===item.price);});e.items=e.items.filter(function(x){return x.id!==iid;});if(!e.items.length)BS.errands=BS.errands.filter(function(x){return x.id!==eid;});bSave();bRender();pushUndo("ลบรายการ",function(){BS=JSON.parse(snap);}); }
+function bDelErrand(eid){ var e=BS.errands.find(function(x){return x.id===eid;});if(!e)return;if(!confirm("ลบรายการทั้งหมดของ "+e.person+"?"))return;var snap=JSON.stringify(BS);BS.errands=BS.errands.filter(function(x){return x.id!==eid;});bSave();bRender();pushUndo("ลบ "+e.person,function(){BS=JSON.parse(snap);});toast("ลบแล้ว","#555"); }
+function bGenSVExport(){ var ym=todayISO().slice(0,7),list=bSVExp==="month"?BS.saving.tx.filter(function(t){return (t.dateKey||"").slice(0,7)===ym;}):BS.saving.tx,now=new Date(),mn=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."],t=bSVExp==="month"?"=== Saving "+mn[now.getMonth()]+" "+(now.getFullYear()+543)+" ===\n":"=== Saving ทั้งหมด ===\n";t+="ยอดปัจจุบัน : "+bSVBal().toLocaleString()+"\n";if(BS.saving.goal)t+="เป้าหมาย   : "+BS.saving.goal.name+" "+BS.saving.goal.amount.toLocaleString()+"\n";t+="\n--- รายการ ---\n";var rb=bSVBal();list.forEach(function(tx){t+=isoDisp(tx.dateKey||"")+" "+(tx.type==="in"?"(+)":"(-)")+" "+tx.amount.toLocaleString()+" "+tx.name+" = "+rb.toLocaleString()+"\n";rb-=(tx.type==="in"?tx.amount:-tx.amount);});var prev=document.getElementById("bsv-exp-preview");prev.innerHTML='<textarea readonly style="width:100%;height:220px;background:#0d0d16;border:1px solid #1e1e2c;color:#aaa;border-radius:10px;padding:10px;font-size:12px;line-height:1.8;resize:none;font-family:monospace;margin-top:4px">'+t+'</textarea>';if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("✓ Copy แล้ว!");});else{var ta=prev.querySelector("textarea");ta.select();document.execCommand("copy");toast("✓ Copy แล้ว!");} }
+function bGenERExport(){ var today=todayISO(),list=bERExp==="today"?BS.errands.filter(function(e){return e.dateKey===today;}):BS.errands;if(!list.length){toast("ไม่มีรายการ","#555");return;}var t=bERExp==="today"?"=== รับฝากซื้อ "+isoDisp(today)+" ===\n":"=== รับฝากซื้อ ทั้งหมด ===\n";var sg={"(ไม่ระบุร้าน)":[]};list.forEach(function(e){var s=e.shop||"(ไม่ระบุร้าน)";if(!sg[s])sg[s]=[];sg[s].push(e);});Object.keys(sg).forEach(function(shop){var errands=sg[shop];if(!errands.length)return;if(shop!=="(ไม่ระบุร้าน)")t+="\n["+shop+"]\n";errands.forEach(function(e){var total=e.items.reduce(function(s,i){return s+i.price;},0);t+="\n"+e.person+(e.prepaid>0?" (รับมา ฿"+e.prepaid+")":"")+" — ฿"+total+"\n";e.items.forEach(function(item){t+="  "+(item.bought?"✓":"○")+" "+item.name+(item.note?" ("+item.note+")":"")+" ฿"+item.price+(item.paid?" [รับเงินแล้ว]":"")+"\n";});});});var owedMap={};list.forEach(function(e){var bt=e.items.filter(function(i){return i.bought;}).reduce(function(s,i){return s+i.price;},0),pt=e.items.filter(function(i){return i.paid;}).reduce(function(s,i){return s+i.price;},0)+(e.prepaid||0),owed=bt-pt;if(owed>0){if(!owedMap[e.person])owedMap[e.person]=0;owedMap[e.person]+=owed;}});if(Object.keys(owedMap).length>0){t+="\n--- ยอดค้าง ---\n";Object.keys(owedMap).forEach(function(p){t+=p+" ค้าง ฿"+owedMap[p].toLocaleString()+"\n";});}var prev=document.getElementById("ber-exp-preview");prev.innerHTML='<textarea readonly style="width:100%;height:240px;background:#0d0d16;border:1px solid #1e1e2c;color:#aaa;border-radius:10px;padding:10px;font-size:12px;line-height:1.8;resize:none;font-family:monospace;margin-top:4px">'+t+'</textarea>';if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("✓ Copy แล้ว! วางใน LINE ได้เลย");});else{var ta=prev.querySelector("textarea");ta.select();document.execCommand("copy");toast("✓ Copy แล้ว!");} }
+function bOpenSettings(){ var rows=BS.cats.map(function(cat){return '<div style="display:flex;align-items:center;gap:7px;margin-bottom:9px"><div style="width:6px;height:6px;border-radius:50%;background:'+cat.color+';flex-shrink:0"></div><div style="flex:1;font-size:13px">'+cat.label+'</div><input type="number" id="bs-'+cat.key+'" value="'+cat.budget+'" style="width:80px;margin:0;padding:6px 9px;font-size:13px;text-align:right"></div>';}).join("");openModal('<div style="font-size:15px;font-weight:700;margin-bottom:14px">⚙️ ตั้งค่า</div><div class="lbl">เงินเดือนรวม (งบหลัก)</div><input type="number" id="bs-total" value="'+BS.totalIncome+'" style="margin-bottom:14px;font-size:20px;font-weight:700"><div class="lbl">Budget แต่ละหมวด</div>'+rows+'<div style="display:flex;align-items:center;gap:7px;margin-bottom:14px"><div style="width:6px;height:6px;border-radius:50%;background:#f97316;flex-shrink:0"></div><div style="flex:1;font-size:13px">🍚 กิน / วัน</div><input type="number" id="bs-daily" value="'+(bCat("gin").daily||160)+'" style="width:80px;margin:0;padding:6px 9px;font-size:13px;text-align:right"></div><div style="border-top:1px solid #1e1e2c;margin:10px 0;padding-top:12px"><div class="lbl">สำรอง / กู้คืน</div><button class="main-btn" onclick="bExport()" style="background:#3b82f6;margin-bottom:6px">📤 Export Backup</button><label style="display:block;width:100%;padding:11px;border-radius:12px;background:#0d0d16;color:#f0ede8;font-size:14px;font-weight:700;text-align:center;cursor:pointer;border:1px solid #1e1e2c;margin-bottom:10px">📥 Import Backup<input type="file" accept=".json" onchange="bImport(event)" style="display:none"></label></div><button class="main-btn" onclick="bSaveSettings()" style="background:#f0ede8;color:#09090f">✓ บันทึก</button><button onclick="closeModal()" style="width:100%;padding:10px;border-radius:12px;background:none;color:#555;font-size:13px;margin-top:6px">ยกเลิก</button>'); }
+function bSaveSettings(){ var t=parseFloat(document.getElementById("bs-total").value);if(!isNaN(t)&&t>0)BS.totalIncome=t;BS.cats.forEach(function(c){var el=document.getElementById("bs-"+c.key);if(el){var v=parseFloat(el.value);if(!isNaN(v)&&v>=0)c.budget=v;}});var de=document.getElementById("bs-daily");if(de){var dv=parseFloat(de.value);if(!isNaN(dv)&&dv>0)bCat("gin").daily=dv;}bSave();closeModal();bRender();toast("✓ บันทึกแล้ว!"); }
+function bExport(){ try{var b=new Blob([JSON.stringify(BS,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="budget-"+todayISO()+".json";a.click();URL.revokeObjectURL(u);toast("✓ Export!");}catch(e){toast("Export ไม่ได้","#ef4444");} }
+function bImport(e){ var f=e.target.files[0];if(!f)return;e.target.value="";var r=new FileReader();r.onload=function(ev){try{var d=JSON.parse(ev.target.result);d=bMigrate(d);BS=d;bSave();closeModal();bRender();toast("✓ กู้คืนสำเร็จ!","#22c55e");}catch(err){toast("อ่านไฟล์ไม่ได้","#ef4444");}};r.readAsText(f); }
+function bOpenClose(){ var s=bBuildSummary();openModal('<div style="font-size:15px;font-weight:700;margin-bottom:8px">📦 สรุปเดือนนี้</div><textarea id="bsum-box" readonly style="width:100%;height:240px;background:#0d0d16;border:1px solid #1e1e2c;color:#aaa;border-radius:10px;padding:10px;font-size:12px;line-height:1.8;resize:none;font-family:monospace;margin-bottom:8px">'+s+'</textarea><button class="main-btn" onclick="bCopySummary()" style="background:#3b82f6;margin-bottom:6px">📋 Copy สรุป</button><button class="main-btn" onclick="bExport()" style="background:#6366f1;margin-bottom:6px">💾 Backup</button><button class="main-btn" onclick="bConfirmReset()" style="background:#ef4444;margin-bottom:6px">🔄 ปิดเดือน & เริ่มใหม่</button><button onclick="closeModal()" style="width:100%;padding:10px;border-radius:12px;background:none;color:#555;font-size:13px">ปิด</button>'); }
+function bBuildSummary(){ var now=new Date(),mn=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."],ts=BS.tx.reduce(function(s,t){return s+t.amount;},0),et=bExtraTot(),ls=bLoanSpent(),t="=========================\n  สรุป "+mn[now.getMonth()]+" "+(now.getFullYear()+543)+"\n=========================\n\nงบหลัก       "+BS.totalIncome.toLocaleString()+"\n";if(et>0)t+="รายได้เสริม  +"+et.toLocaleString()+" (แยก)\n";t+="-------------------------\nรายจ่ายรวม  "+ts.toLocaleString()+"\n";if(ls>0)t+="ยืมออก      "+ls.toLocaleString()+"\n";t+="-------------------------\nคงเหลือ      "+(BS.totalIncome-ts-ls).toLocaleString()+"\n\n-- แต่ละหมวด --\n";BS.cats.forEach(function(c){var s=bSpent(c.key),r=bRem(c.key),p=Math.round((s/c.budget)*100);t+=c.label.replace(/^\S+\s/,'').padEnd(8)+" "+s.toLocaleString().padStart(5)+" / "+c.budget.toLocaleString().padStart(5)+" ("+p+"%)"+(r>0?"  เหลือ "+r.toLocaleString():"")+"\n";});t+="\n-- Saving --\nยอด Saving  "+bSVBal().toLocaleString()+"\nเดือนนี้เก็บ "+bSVMonth().toLocaleString()+"\n";var pl=BS.loans.filter(function(l){return l.type==="out"&&!l.settled&&!l.cancelled;});if(pl.length){t+="\n-- ค้างอยู่ --\n";pl.forEach(function(l){t+=l.name+" "+l.amount.toLocaleString()+"\n";});}t+="\n-- รายการ --\n";var g={};BS.tx.forEach(function(tx){var dk=tx.dateKey||"?";if(!g[dk])g[dk]=[];g[dk].push(tx);});Object.keys(g).sort().forEach(function(dk){var dt=g[dk].reduce(function(s,tx){return s+tx.amount;},0);t+="\n"+isoDisp(dk)+"  รวม "+dt+"\n";g[dk].forEach(function(tx){t+="  "+tx.name+"  "+(tx.amount===0?"(ฟรี)":tx.amount)+"\n";});});return t; }
+function bCopySummary(){ var txt=document.getElementById("bsum-box").value;if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast("✓ Copy แล้ว!");});else{var el=document.getElementById("bsum-box");el.select();document.execCommand("copy");toast("✓ Copy แล้ว!");} }
+function bConfirmReset(){ if(!confirm("ยืนยันปิดเดือนนี้?"))return;var kn=bCat("keb").budget-bKebSpent();if(kn>0){BS.saving.tx.unshift({id:Date.now(),name:"เก็บประจำเดือน (auto)",amount:kn,type:"in",dateKey:todayISO()});BS.saving.balance+=kn;}BS.archives.push({date:new Date().toISOString().slice(0,7),summary:bBuildSummary()});var pending=BS.loans.filter(function(l){return !l.settled&&!l.cancelled;});BS.tx=[];BS.inc=[];BS.loans=pending;BS.errands=[];bSave();closeModal();bRender();toast("✓ เริ่มเดือนใหม่! เก็บ "+kn.toLocaleString()+" เข้า Saving","#22c55e"); }
+
+// ============================================================
+// FOOD STATE
+// ============================================================
+var FPOOLS=[{key:"jk",name:"เจ้ากรม",color:"#f97316"},{key:"room",name:"หน้าห้อง",color:"#3b82f6"},{key:"po",name:"ผอ.",color:"#a855f7"}];
+function fLoadState(){ try{var d=JSON.parse(localStorage.getItem("food_v2")||"null");return d?fMigrate(d):fNewState();}catch(e){return fNewState();} }
+function fNewState(){ var s={currentPool:"jk",pools:{},menus:{}};FPOOLS.forEach(function(p){s.pools[p.key]=fNewPool();s.menus[p.key]=[];});return s; }
+function fNewPool(){ return{balance:0,topups:[],days:[],month:fMonthLbl()}; }
+function fMonthLbl(){ var mn=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"],d=new Date();return mn[d.getMonth()]+" "+(d.getFullYear()+543); }
+function fMigrate(d){ if(!d||typeof d!=="object")return fNewState();if(!d.pools)d.pools={};if(!d.menus)d.menus={};if(!d.currentPool)d.currentPool="jk";FPOOLS.forEach(function(p){if(!d.pools[p.key])d.pools[p.key]=fNewPool();if(!d.pools[p.key].topups)d.pools[p.key].topups=[];if(!d.pools[p.key].days)d.pools[p.key].days=[];if(d.pools[p.key].balance===undefined)d.pools[p.key].balance=0;if(!d.menus[p.key])d.menus[p.key]=[];d.pools[p.key].days.forEach(function(day){if(!day.items)day.items=[];day.items.forEach(function(item){if(!item.place)item.place="";if(!item.note)item.note="";if(!item.meal)item.meal="morning";});});});return d; }
+var FS=fLoadState();
+var fCurPool=FS.currentPool||"jk",fAddMeal="morning",fShowDate=false;
+var fShowTopupDate={};
+
+function fSave(){ try{localStorage.setItem("food_v2",JSON.stringify(FS));}catch(e){} }
+function fPool(pk){ return FS.pools[pk]; }
+function fCfg(pk){ return FPOOLS.find(function(p){return p.key===pk;}); }
+function fGetDay(pk,dk){ var pl=FS.pools[pk],day=pl.days.find(function(d){return d.date===dk;});if(!day){day={date:dk,items:[]};pl.days.push(day);pl.days.sort(function(a,b){return a.date>b.date?1:-1;});}return day; }
+
+function fBuildUI(){
+  var tt=document.getElementById("food-pool-tabs");tt.innerHTML="";
+  FPOOLS.forEach(function(p){var b=document.createElement("button");b.className="sub-tab"+(p.key===fCurPool?" on":"");b.textContent=p.key==="jk"?"🍽️ เจ้ากรม":p.key==="room"?"🏢 หน้าห้อง":"🍽️ ผอ.";b.onclick=(function(k){return function(){fSwitchPool(k);};})(p.key);tt.appendChild(b);});
+  var ps=document.getElementById("food-pool-sections");ps.innerHTML="";
+  FPOOLS.forEach(function(p){
+    var sec=document.createElement("div");sec.id="fsec-"+p.key;sec.style.display=p.key===fCurPool?"block":"none";
+    sec.innerHTML='<div class="pool-header"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase" id="'+p.key+'-fmonth"></div><button onclick="fOpenSettings(\''+p.key+'\')" style="background:none;color:#444;font-size:15px;padding:2px 4px">⚙️</button></div><div id="'+p.key+'-fbal" style="border-radius:14px;padding:12px;margin-top:6px;border:1px solid '+p.color+'25;background:'+p.color+'06"></div></div>'
+    +'<div class="nav" style="top:105px" id="fnav-'+p.key+'"><button class="on" onclick="fGoV(\''+p.key+'-fdash\',\''+p.key+'\',this)">📋 รายวัน</button><button onclick="fGoV(\''+p.key+'-fadd\',\''+p.key+'\',this)">➕ เพิ่ม</button><button onclick="fGoV(\''+p.key+'-ftopup\',\''+p.key+'\',this)">💵 รับเงิน</button><button onclick="fGoV(\''+p.key+'-fmenu\',\''+p.key+'\',this)">📖 สมุดเมนู</button><button onclick="fGoV(\''+p.key+'-fexport\',\''+p.key+'\',this)">📤 Export</button></div>'
+    +'<div id="'+p.key+'-fdash" class="view on"></div>'
+    +'<div id="'+p.key+'-fadd" class="view"><div style="font-size:13px;font-weight:600;margin-bottom:8px">เพิ่มรายการอาหาร</div>'
+      +'<div id="'+p.key+'-fquick-menus" style="margin-bottom:8px"></div>'
+      +'<div class="seg" id="'+p.key+'-fmeal-seg"><button class="on" id="'+p.key+'-fm-morning" onclick="fSetMeal(\''+p.key+'\',\'morning\')">🌄 เช้า</button><button id="'+p.key+'-fm-noon" onclick="fSetMeal(\''+p.key+'\',\'noon\')">🌞 เที่ยง</button></div>'
+      +'<div class="card"><div class="lbl">ชื่ออาหาร</div><input id="'+p.key+'-fa-name" placeholder="เช่น แกงเขียวหวาน">'
+      +'<div class="lbl">ราคา (0 = ฟรี)</div><input id="'+p.key+'-fa-price" class="big-inp" type="number" placeholder="0" inputmode="decimal" oninput="fUpdateSaveBtn(\''+p.key+'\')">'
+      +'<div class="quick"><button onclick="fsp(\''+p.key+'\',0)">ฟรี</button><button onclick="fsp(\''+p.key+'\',20)">20</button><button onclick="fsp(\''+p.key+'\',25)">25</button><button onclick="fsp(\''+p.key+'\',30)">30</button><button onclick="fsp(\''+p.key+'\',35)">35</button><button onclick="fsp(\''+p.key+'\',40)">40</button><button onclick="fsp(\''+p.key+'\',50)">50</button><button onclick="fsp(\''+p.key+'\',65)">65</button></div>'
+      +'<div class="lbl">📍 สถานที่</div><input id="'+p.key+'-fa-place" placeholder="เช่น ตลาด, ร้านมะ">'
+      +'<div class="lbl">💬 หมายเหตุ</div><input id="'+p.key+'-fa-note" placeholder="เช่น ไม่เอากระเทียมเจียว">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div class="lbl" style="margin:0">วันที่</div><button id="'+p.key+'-fdate-toggle" onclick="fToggleDate(\''+p.key+'\')" class="date-btn">วันนี้</button></div>'
+      +'<div id="'+p.key+'-fdate-wrap" style="display:none;margin-bottom:7px"><input id="'+p.key+'-fa-date" type="date" style="margin-bottom:0"></div>'
+      +'<button class="main-btn" onclick="fAddFood(\''+p.key+'\')" style="background:'+p.color+'">✓ เพิ่มรายการ</button>'
+      +'<button onclick="fMarkAbsent(\''+p.key+'\')" style="margin-top:6px;width:100%;padding:9px;border-radius:12px;background:#1a1a26;color:#555;font-size:12px;border:1px solid #1e1e2c">📝 บันทึกว่าไม่มา / ไม่ได้ซื้อวันนี้</button>'
+      +'<button id="'+p.key+'-fsave-menu-btn" onclick="fSaveToMenu(\''+p.key+'\')" style="margin-top:6px;width:100%;padding:9px;border-radius:12px;background:#1a1a2688;color:#555;font-size:12px;border:1px solid #1e1e2c">📖 บันทึกลงสมุดเมนูด้วย</button>'
+      +'</div></div>'
+    +'<div id="'+p.key+'-ftopup" class="view"><div style="font-size:13px;font-weight:600;margin-bottom:8px">รับเงินจากพี่เสมียน</div>'
+      +'<div class="card"><div class="lbl">จำนวนเงินที่รับ</div><input id="'+p.key+'-ft-amt" class="big-inp" type="number" placeholder="0" inputmode="decimal">'
+      +'<div class="quick"><button onclick="ftp(\''+p.key+'\',500)">500</button><button onclick="ftp(\''+p.key+'\',1000)">1,000</button><button onclick="ftp(\''+p.key+'\',1500)">1,500</button><button onclick="ftp(\''+p.key+'\',2000)">2,000</button></div>'
+      +'<div class="lbl">หมายเหตุ</div><input id="'+p.key+'-ft-note" placeholder="เช่น โอนครั้งที่ 2">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div class="lbl" style="margin:0">วันที่</div><button id="'+p.key+'-ft-date-toggle" onclick="fToggleTopupDate(\''+p.key+'\')" class="date-btn">วันนี้</button></div>'
+      +'<div id="'+p.key+'-ft-date-wrap" style="display:none;margin-bottom:7px"><input id="'+p.key+'-ft-date" type="date" style="margin-bottom:0"></div>'
+      +'<button class="main-btn" onclick="fAddTopup(\''+p.key+'\')" style="background:#22c55e">✓ บันทึกรับเงิน</button></div>'
+      +'<div id="'+p.key+'-ftopup-hist"></div></div>'
+    +'<div id="'+p.key+'-fmenu" class="view"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:13px;font-weight:600">📖 สมุดเมนู</div><button onclick="fOpenAddMenu(\''+p.key+'\')" style="background:'+p.color+';color:#fff;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600">+ เพิ่มเมนู</button></div>'
+      +'<div style="font-size:11px;color:#555;margin-bottom:8px">กดเมนูเพื่อกรอกข้อมูลอัตโนมัติ</div>'
+      +'<div id="'+p.key+'-fmenu-list"></div></div>'
+    +'<div id="'+p.key+'-fexport" class="view"></div>';
+    ps.appendChild(sec);
+  });
+}
+
+function fSwitchPool(key){ fCurPool=key;FS.currentPool=key;fSave();FPOOLS.forEach(function(p){document.getElementById("fsec-"+p.key).style.display=p.key===key?"block":"none";});document.querySelectorAll("#food-pool-tabs .sub-tab").forEach(function(b,i){b.classList.toggle("on",FPOOLS[i].key===key);});fRender(); }
+function fGoV(viewId,pk,btn){ document.querySelectorAll("#fsec-"+pk+" .view").forEach(function(v){v.classList.remove("on");});document.querySelectorAll("#fnav-"+pk+" button").forEach(function(b){b.classList.remove("on");});document.getElementById(viewId).classList.add("on");btn.classList.add("on");fRender(); }
+function fSetMeal(pk,meal){ fAddMeal=meal;document.getElementById(pk+"-fm-morning").classList.toggle("on",meal==="morning");document.getElementById(pk+"-fm-noon").classList.toggle("on",meal==="noon"); }
+function fsp(pk,v){ document.getElementById(pk+"-fa-price").value=v;fUpdateSaveBtn(pk); }
+function ftp(pk,v){ document.getElementById(pk+"-ft-amt").value=v; }
+function fToggleDate(pk){ fShowDate=!fShowDate;document.getElementById(pk+"-fdate-wrap").style.display=fShowDate?"block":"none";document.getElementById(pk+"-fdate-toggle").textContent=fShowDate?"ยกเลิก":"วันนี้";if(fShowDate&&!document.getElementById(pk+"-fa-date").value)document.getElementById(pk+"-fa-date").value=todayISO(); }
+function fGetDate(pk){ if(fShowDate){var v=document.getElementById(pk+"-fa-date").value;return v||todayISO();}return todayISO(); }
+function fToggleTopupDate(pk){ fShowTopupDate[pk]=!fShowTopupDate[pk];document.getElementById(pk+"-ft-date-wrap").style.display=fShowTopupDate[pk]?"block":"none";document.getElementById(pk+"-ft-date-toggle").textContent=fShowTopupDate[pk]?"ยกเลิก":"วันนี้";if(fShowTopupDate[pk]&&!document.getElementById(pk+"-ft-date").value)document.getElementById(pk+"-ft-date").value=todayISO(); }
+function fGetTopupDate(pk){ return fShowTopupDate[pk]?(document.getElementById(pk+"-ft-date").value||todayISO()):todayISO(); }
+function fUpdateSaveBtn(pk){ var name=document.getElementById(pk+"-fa-name").value.trim(),price=parseFloat(document.getElementById(pk+"-fa-price").value),btn=document.getElementById(pk+"-fsave-menu-btn"),c=fCfg(pk);if(btn){var ok=name&&!isNaN(price)&&price>0;btn.style.color=ok?c.color:"#555";btn.style.borderColor=ok?c.color+"44":"#1e1e2c";} }
+function fFillFromMenu(pk,menuId){ var m=(FS.menus[pk]||[]).find(function(x){return x.id===menuId;});if(!m)return;var addBtn=document.querySelector("#fnav-"+pk+" button:nth-child(2)");if(addBtn)fGoV(pk+"-fadd",pk,addBtn);setTimeout(function(){document.getElementById(pk+"-fa-name").value=m.name;document.getElementById(pk+"-fa-price").value=m.price;document.getElementById(pk+"-fa-place").value=m.place||"";document.getElementById(pk+"-fa-note").value=m.note||"";fUpdateSaveBtn(pk);toast("กรอก "+m.name+" แล้ว","#22c55e");},50); }
+function fSaveToMenu(pk){ var name=document.getElementById(pk+"-fa-name").value.trim(),price=parseFloat(document.getElementById(pk+"-fa-price").value),place=document.getElementById(pk+"-fa-place").value.trim(),note=document.getElementById(pk+"-fa-note").value.trim();if(!name||isNaN(price)||price<=0){toast("กรอกชื่อและราคาก่อน","#ef4444");return;}if(!FS.menus[pk])FS.menus[pk]=[];if(FS.menus[pk].find(function(m){return m.name===name;})){toast("มีเมนูนี้อยู่แล้ว","#555");return;}FS.menus[pk].push({id:Date.now().toString(),name:name,price:price,place:place,note:note});fSave();fRender();toast("✓ บันทึก "+name+" ลงสมุดเมนู","#22c55e"); }
+function fOpenAddMenu(pk){ var c=fCfg(pk);openModal('<div style="font-size:15px;font-weight:700;margin-bottom:12px">📖 เพิ่มเมนูใหม่</div><div class="lbl">ชื่อเมนู</div><input id="fnm-name" placeholder="เช่น ต้มเลือดหมู"><div class="lbl">ราคาปกติ</div><input id="fnm-price" type="number" class="big-inp" placeholder="0" inputmode="decimal"><div class="lbl">สถานที่</div><input id="fnm-place" placeholder="ร้านประจำ"><div class="lbl">หมายเหตุ / วิธีสั่งพิเศษ</div><textarea id="fnm-note" style="height:65px;resize:none" placeholder="เช่น ผอ. ไม่เอากระเทียมเจียว"></textarea><button class="main-btn" onclick="fConfirmAddMenu(\''+pk+'\')" style="background:'+c.color+'">✓ บันทึกเมนู</button><button onclick="closeModal()" style="width:100%;padding:10px;border-radius:12px;background:none;color:#555;font-size:13px;margin-top:6px">ยกเลิก</button>'); }
+function fConfirmAddMenu(pk){ var name=document.getElementById("fnm-name").value.trim(),price=parseFloat(document.getElementById("fnm-price").value),place=document.getElementById("fnm-place").value.trim(),note=document.getElementById("fnm-note").value.trim();if(!name||isNaN(price)||price<=0){toast("กรอกชื่อและราคา","#ef4444");return;}if(!FS.menus[pk])FS.menus[pk]=[];FS.menus[pk].push({id:Date.now().toString(),name:name,price:price,place:place,note:note});fSave();closeModal();fRender();toast("✓ เพิ่มเมนู "+name,"#22c55e"); }
+function fEditMenu(pk,menuId){ var m=(FS.menus[pk]||[]).find(function(x){return x.id===menuId;});if(!m)return;openModal('<div style="font-size:15px;font-weight:700;margin-bottom:12px">✏️ แก้ไขเมนู</div><div class="lbl">ชื่อเมนู</div><input id="fem-name" value="'+m.name+'"><div class="lbl">ราคา</div><input id="fem-price" type="number" class="big-inp" value="'+m.price+'" inputmode="decimal"><div class="lbl">สถานที่</div><input id="fem-place" value="'+(m.place||"")+'"><div class="lbl">หมายเหตุ</div><textarea id="fem-note" style="height:65px;resize:none">'+(m.note||"")+'</textarea><button class="main-btn" onclick="fConfirmEditMenu(\''+pk+'\',\''+menuId+'\')" style="background:#22c55e">✓ บันทึก</button><button onclick="fDelMenu(\''+pk+'\',\''+menuId+'\')" style="width:100%;padding:10px;border-radius:12px;background:#ef444418;color:#ef4444;font-size:13px;font-weight:600;margin-top:6px">ลบเมนูนี้</button><button onclick="closeModal()" style="width:100%;padding:10px;border-radius:12px;background:none;color:#555;font-size:13px;margin-top:4px">ยกเลิก</button>'); }
+function fConfirmEditMenu(pk,menuId){ var m=(FS.menus[pk]||[]).find(function(x){return x.id===menuId;});if(!m)return;m.name=document.getElementById("fem-name").value.trim();m.price=parseFloat(document.getElementById("fem-price").value)||m.price;m.place=document.getElementById("fem-place").value.trim();m.note=document.getElementById("fem-note").value.trim();fSave();closeModal();fRender();toast("✓ แก้ไขเมนูแล้ว"); }
+function fDelMenu(pk,menuId){ FS.menus[pk]=(FS.menus[pk]||[]).filter(function(m){return m.id!==menuId;});fSave();closeModal();fRender();toast("ลบเมนูแล้ว","#555"); }
+function fMarkAbsent(pk){ var dk=fGetDate(pk),day=fGetDay(pk,dk);day.items.push({id:Date.now(),meal:'absent',name:'ไม่มา / ไม่ได้ซื้อ',price:0,place:'',note:'',absent:true});fShowDate=false;document.getElementById(pk+"-fdate-wrap").style.display="none";document.getElementById(pk+"-fdate-toggle").textContent="วันนี้";fSave();fRender();toast("✓ บันทึกว่าไม่มาแล้ว","#6366f1"); }
+function fAddFood(pk){ var name=document.getElementById(pk+"-fa-name").value.trim(),price=parseFloat(document.getElementById(pk+"-fa-price").value);if(isNaN(price))price=0;if(!name){toast("กรอกชื่ออาหารด้วย","#ef4444");return;}var dk=fGetDate(pk),day=fGetDay(pk,dk);day.items.push({id:Date.now(),meal:fAddMeal,name:name,price:price,place:document.getElementById(pk+"-fa-place").value.trim(),note:document.getElementById(pk+"-fa-note").value.trim()});FS.pools[pk].balance-=price;document.getElementById(pk+"-fa-name").value="";document.getElementById(pk+"-fa-price").value="";document.getElementById(pk+"-fa-place").value="";document.getElementById(pk+"-fa-note").value="";fShowDate=false;document.getElementById(pk+"-fdate-wrap").style.display="none";document.getElementById(pk+"-fdate-toggle").textContent="วันนี้";fUpdateSaveBtn(pk);fSave();fRender();toast("✓ "+name+(price===0?" (ฟรี)":"  ฿"+price)); }
+function fDelFood(pk,dk,itemId){ var day=FS.pools[pk].days.find(function(d){return d.date===dk;});if(!day)return;var item=day.items.find(function(i){return i.id===itemId;});if(item&&!item.absent)FS.pools[pk].balance+=item.price;day.items=day.items.filter(function(i){return i.id!==itemId;});if(!day.items.length)FS.pools[pk].days=FS.pools[pk].days.filter(function(d){return d.date!==dk;});fSave();fRender();toast("ลบแล้ว","#555"); }
+function fAddTopup(pk){ var amt=parseFloat(document.getElementById(pk+"-ft-amt").value),note=document.getElementById(pk+"-ft-note").value.trim();if(isNaN(amt)||amt<=0){toast("กรอกจำนวนเงิน","#ef4444");return;}var dk=fGetTopupDate(pk);FS.pools[pk].topups.unshift({id:Date.now(),amount:amt,note:note,date:dk});FS.pools[pk].balance+=amt;document.getElementById(pk+"-ft-amt").value="";document.getElementById(pk+"-ft-note").value="";fShowTopupDate[pk]=false;document.getElementById(pk+"-ft-date-wrap").style.display="none";document.getElementById(pk+"-ft-date-toggle").textContent="วันนี้";fSave();fRender();toast("✓ รับเงิน ฿"+amt+" แล้ว","#22c55e"); }
+function fDelTopup(pk,id){ var tu=FS.pools[pk].topups.find(function(t){return t.id===id;});if(tu)FS.pools[pk].balance-=tu.amount;FS.pools[pk].topups=FS.pools[pk].topups.filter(function(t){return t.id!==id;});fSave();fRender();toast("ลบแล้ว","#555"); }
+
+function fRender(){
+  if(curApp!=="food")return;
+  FPOOLS.forEach(function(p){fRenderPool(p.key);});
+}
+function fRenderPool(pk){
+  var pl=fPool(pk),c=fCfg(pk),bal=pl.balance;
+  var ts=pl.days.reduce(function(s,d){return s+d.items.reduce(function(ss,i){return ss+i.price;},0);},0);
+  var tt=pl.topups.reduce(function(s,t){return s+t.amount;},0);
+  var mel=document.getElementById(pk+"-fmonth");if(mel)mel.textContent=pl.month||fMonthLbl();
+  var bb=document.getElementById(pk+"-fbal");
+  if(bb)bb.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:9px;color:#666;margin-bottom:1px;text-transform:uppercase;letter-spacing:1px">ยอดคงเหลือ</div><div style="font-size:28px;font-weight:700;color:'+(bal<0?"#ef4444":c.color)+';letter-spacing:-1px">฿'+bal.toLocaleString()+'</div></div><div style="text-align:right"><div style="font-size:9px;color:#666;margin-bottom:3px">รับมา / ใช้ไป</div><div style="font-size:12px;font-weight:600;color:#22c55e">+฿'+tt.toLocaleString()+'</div><div style="font-size:12px;font-weight:600;color:#f97316">-฿'+ts.toLocaleString()+'</div></div></div>'+(bal<0?'<div style="font-size:11px;color:#ef4444;margin-top:5px;background:#ef444412;padding:5px 8px;border-radius:7px">⚠️ ยอดติดลบ</div>':'');
+  // quick menus
+  var qm=document.getElementById(pk+"-fquick-menus");
+  if(qm){var menus=FS.menus[pk]||[];if(menus.length>0){qm.innerHTML='<div style="font-size:10px;color:#555;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px">สมุดเมนู</div><div style="display:flex;gap:5px;flex-wrap:wrap">'+menus.map(function(m){return '<button onclick="fFillFromMenu(\''+pk+'\',\''+m.id+'\')" style="padding:5px 10px;border-radius:99px;background:#12121c;border:1px solid '+c.color+'33;color:'+c.color+';font-size:11px;font-weight:600;white-space:nowrap">'+m.name+' <span style="opacity:.6">'+m.price+'</span></button>';}).join('')+'</div>';}else qm.innerHTML="";}
+  // menu list
+  var ml=document.getElementById(pk+"-fmenu-list");
+  if(ml){var menus=FS.menus[pk]||[];if(!menus.length)ml.innerHTML='<div style="text-align:center;color:#333;padding:30px">ยังไม่มีเมนู</div>';else{ml.innerHTML="";menus.forEach(function(m){ml.innerHTML+='<div class="menu-card"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="flex:1"><div style="font-size:13px;font-weight:600">'+m.name+'</div>'+(m.place?'<div style="font-size:10px;color:#555;margin-top:1px">'+m.place+'</div>':'')+(m.note?'<div style="font-size:10px;color:#f97316;margin-top:3px;background:#f9731610;padding:3px 7px;border-radius:5px;display:inline-block">'+m.note+'</div>':'')+'</div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:8px"><span style="font-size:15px;font-weight:700;color:'+c.color+'">฿'+m.price+'</span><button onclick="fFillFromMenu(\''+pk+'\',\''+m.id+'\')" style="background:'+c.color+';color:#fff;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:600">สั่ง</button><button onclick="fEditMenu(\''+pk+'\',\''+m.id+'\')" style="background:#1a1a26;color:#666;padding:4px 7px;border-radius:99px;font-size:11px">✏️</button></div></div></div>';});}}
+  // dash
+  var dash=document.getElementById(pk+"-fdash");
+  if(dash&&dash.classList.contains("on")){
+    if(!pl.days.length){dash.innerHTML='<div style="text-align:center;color:#333;padding:40px">ยังไม่มีรายการ<br><span style="font-size:11px">กด ➕ เพิ่ม เพื่อเริ่ม</span></div>';return;}
+    var html="",cumBal=pl.balance,displayDays=pl.days.slice().reverse();
+    displayDays.forEach(function(day){
+      var absentItems=day.items.filter(function(i){return i.absent;});
+      var morning=day.items.filter(function(i){return i.meal==="morning"&&!i.absent;});
+      var noon=day.items.filter(function(i){return i.meal==="noon"&&!i.absent;});
+      var dayTotal=day.items.filter(function(i){return !i.absent;}).reduce(function(s,i){return s+i.price;},0);
+      var balAfterDay=cumBal;
+      var dayTopups=pl.topups.filter(function(t){return t.date===day.date;});
+      var topupAmt=dayTopups.reduce(function(s,t){return s+t.amount;},0);
+      var mTotal=morning.reduce(function(s,i){return s+i.price;},0),nTotal=noon.reduce(function(s,i){return s+i.price;},0);
+      html+='<div class="card" style="border-color:#1e1e2c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:13px;font-weight:700">'+isoDisp(day.date)+'</div><div style="text-align:right"><div style="font-size:9px;color:#666">ใช้วันนี้</div><div style="font-size:14px;font-weight:700;color:#f97316">฿'+dayTotal+'</div></div></div>';
+      dayTopups.forEach(function(t){html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#22c55e0c;border-radius:7px;margin-bottom:6px;border:1px solid #22c55e20"><div style="font-size:12px;color:#22c55e">💵 รับเงิน'+(t.note?" · "+t.note:"")+'</div><div style="display:flex;align-items:center;gap:5px"><span style="font-size:12px;font-weight:700;color:#22c55e">+฿'+t.amount+'</span><button class="del" onclick="fDelTopup(\''+pk+'\','+t.id+')">×</button></div></div>';});
+      if(absentItems.length>0){html+='<div style="padding:7px 10px;background:#6366f10c;border-radius:7px;margin-bottom:6px;border:1px solid #6366f120;display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#a5b4fc">📝 ไม่มา / ไม่ได้ซื้อ</span><button class="del" onclick="fDelFood(\''+pk+'\',\''+day.date+'\','+absentItems[0].id+')">×</button></div>';}
+      if(morning.length>0){html+='<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:11px;font-weight:700;color:#666">🌄 เช้า</span><span style="font-size:11px;font-weight:700">฿'+mTotal+'</span></div>';morning.forEach(function(item){html+='<div class="food-item"><div style="flex:1"><div style="font-size:12px">'+item.name+'</div>'+(item.place||item.note?'<div class="food-meta">'+(item.place?"📍"+item.place+" ":"")+(item.note?"💬"+item.note:"")+'</div>':'')+'</div><div style="display:flex;align-items:center;gap:5px">'+(item.price===0?'<span class="free-badge">ฟรี</span>':'<span style="font-size:13px;font-weight:600">฿'+item.price+'</span>')+'<button class="del" onclick="fDelFood(\''+pk+'\',\''+day.date+'\','+item.id+')">×</button></div></div>';});html+='</div>';}
+      if(noon.length>0){html+='<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:11px;font-weight:700;color:#666">🌞 เที่ยง</span><span style="font-size:11px;font-weight:700">฿'+nTotal+'</span></div>';noon.forEach(function(item){html+='<div class="food-item"><div style="flex:1"><div style="font-size:12px">'+item.name+'</div>'+(item.place||item.note?'<div class="food-meta">'+(item.place?"📍"+item.place+" ":"")+(item.note?"💬"+item.note:"")+'</div>':'')+'</div><div style="display:flex;align-items:center;gap:5px">'+(item.price===0?'<span class="free-badge">ฟรี</span>':'<span style="font-size:13px;font-weight:600">฿'+item.price+'</span>')+'<button class="del" onclick="fDelFood(\''+pk+'\',\''+day.date+'\','+item.id+')">×</button></div></div>';});html+='</div>';}
+      html+='<div style="border-top:1px solid #1a1a26;margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:#555">คงเหลือ</span><span style="font-size:14px;font-weight:700;color:'+(balAfterDay<0?"#ef4444":"#f0ede8")+'">฿'+balAfterDay.toLocaleString()+'</span></div></div>';
+      cumBal=balAfterDay+dayTotal-topupAmt;
+    });
+    dash.innerHTML=html;
+  }
+  // topup hist
+  var th=document.getElementById(pk+"-ftopup-hist");
+  if(th){if(!pl.topups.length)th.innerHTML='<div style="text-align:center;color:#333;padding:24px">ยังไม่มีรายการรับเงิน</div>';else{var thh='<div style="font-size:11px;color:#555;margin-bottom:6px">ประวัติรับเงิน</div>';pl.topups.forEach(function(t){thh+='<div class="row"><div><div style="font-size:13px;color:#22c55e;font-weight:600">+฿'+t.amount.toLocaleString()+'</div><div style="font-size:10px;color:#444">'+isoDisp(t.date)+(t.note?" · "+t.note:"")+'</div></div><button class="del" onclick="fDelTopup(\''+pk+'\','+t.id+')">×</button></div>';});th.innerHTML=thh;}}
+  // export
+  var exp=document.getElementById(pk+"-fexport");
+  if(exp&&exp.classList.contains("on")){
+    var dayOpts=pl.days.map(function(d){return '<option value="'+d.date+'">'+isoDisp(d.date)+'</option>';}).reverse().join("");
+    var expMode=window["fExpMode_"+pk]||"day";
+    exp.innerHTML='<div style="font-size:13px;font-weight:600;margin-bottom:8px">📤 Export รายงาน</div>'
+      +'<div class="card"><div class="seg"><button class="'+(expMode==="day"?"on":"")+'" id="'+pk+'-fexp-day" onclick="fSetExpMode(\''+pk+'\',\'day\')">รายวัน</button><button class="'+(expMode==="month"?"on":"")+'" id="'+pk+'-fexp-month" onclick="fSetExpMode(\''+pk+'\',\'month\')">ทั้งเดือน</button></div>'
+      +(expMode==="day"?'<div class="lbl">เลือกวัน</div><select id="'+pk+'-fexp-date" onchange="fUpdateExpPreview(\''+pk+'\')" style="margin-bottom:8px">'+(dayOpts||'<option>ยังไม่มีข้อมูล</option>')+'</select>':'')
+      +'<button class="main-btn" onclick="fGenExport(\''+pk+'\')" style="background:'+c.color+'">📋 Copy รายงาน</button></div>'
+      +'<div id="'+pk+'-fexp-preview"></div>';
+    if(pl.days.length)fUpdateExpPreview(pk);
+  }
+}
+
+function fSetExpMode(pk,mode){ window["fExpMode_"+pk]=mode;fRenderPool(pk); }
+function fBuildDayText(pk,dateKey){
+  var pl=fPool(pk),day=pl.days.find(function(d){return d.date===dateKey;});if(!day)return"(ไม่มีข้อมูล)";
+  var dayTopups=pl.topups.filter(function(t){return t.date===dateKey;});
+  var morning=day.items.filter(function(i){return i.meal==="morning"&&!i.absent;});
+  var noon=day.items.filter(function(i){return i.meal==="noon"&&!i.absent;});
+  var absentItems=day.items.filter(function(i){return i.absent;});
+  var mTotal=morning.reduce(function(s,i){return s+i.price;},0),nTotal=noon.reduce(function(s,i){return s+i.price;},0),dayTotal=mTotal+nTotal;
+  var daysUpTo=pl.days.filter(function(d){return d.date<=dateKey;});
+  var spentUpTo=daysUpTo.reduce(function(s,d){return s+d.items.filter(function(i){return !i.absent;}).reduce(function(ss,i){return ss+i.price;},0);},0);
+  var topupsUpTo=pl.topups.filter(function(t){return t.date<=dateKey;}).reduce(function(s,t){return s+t.amount;},0);
+  var t=isoDisp(dateKey)+"\n\n";
+  if(absentItems.length>0)t+="📝 ไม่มา / ไม่ได้ซื้อ\n\n";
+  if(dayTopups.length>0){dayTopups.forEach(function(tu){t+="เพิ่มยอด 💵 +"+tu.amount+(tu.note?" ("+tu.note+")":"")+"\n";});t+="\n";}
+  if(morning.length>0){t+="เช้า 🌄\n";morning.forEach(function(i){t+=i.name+" "+(i.price===0?"(ฟรี)":i.price)+(i.place?" ("+i.place+")":"")+(i.note?" ["+i.note+"]":"")+"\n";});t+="\n";}
+  if(noon.length>0){t+="เที่ยง 🌞\n";noon.forEach(function(i){t+=i.name+" "+(i.price===0?"(ฟรี)":i.price)+(i.place?" ("+i.place+")":"")+(i.note?" ["+i.note+"]":"")+"\n";});t+="\n";}
+  if(!absentItems.length||morning.length>0||noon.length>0){t+="รวมวันนี้ = "+dayTotal+"\nคงเหลือ = "+(topupsUpTo-spentUpTo)+"\n";}
+  t+="─────────────────────";return t;
+}
+function fBuildMonthText(pk){ var pl=fPool(pk),c=fCfg(pk),ts=pl.days.reduce(function(s,d){return s+d.items.filter(function(i){return !i.absent;}).reduce(function(ss,i){return ss+i.price;},0);},0),tt=pl.topups.reduce(function(s,t){return s+t.amount;},0),t="===== "+c.name+" =====\n"+(pl.month||fMonthLbl())+"\n\nรับเงินรวม : "+tt+"\nใช้ไปรวม  : "+ts+"\nคงเหลือ   : "+pl.balance+"\n\n─────────────────────\n\n";pl.days.forEach(function(day){t+=fBuildDayText(pk,day.date)+"\n\n";});return t; }
+function fUpdateExpPreview(pk){ var mode=window["fExpMode_"+pk]||"day",text="";if(mode==="day"){var s=document.getElementById(pk+"-fexp-date");if(s&&s.value)text=fBuildDayText(pk,s.value);}else text=fBuildMonthText(pk);var prev=document.getElementById(pk+"-fexp-preview");if(prev&&text)prev.innerHTML='<textarea readonly style="width:100%;height:250px;background:#0d0d16;border:1px solid #1e1e2c;color:#aaa;border-radius:10px;padding:10px;font-size:12px;line-height:1.8;resize:none;font-family:monospace;margin-top:4px">'+text+'</textarea>'; }
+function fGenExport(pk){ fUpdateExpPreview(pk);var ta=document.querySelector("#"+pk+"-fexp-preview textarea");if(!ta)return;if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(function(){toast("✓ Copy แล้ว! วางใน LINE ได้เลย");});else{ta.select();document.execCommand("copy");toast("✓ Copy แล้ว!");} }
+function fOpenSettings(pk){ var pl=fPool(pk),c=fCfg(pk);openModal('<div style="font-size:15px;font-weight:700;margin-bottom:12px">⚙️ ตั้งค่า — '+c.name+'</div><div class="lbl">ชื่อเดือน</div><input id="fs-month" value="'+(pl.month||fMonthLbl())+'" style="margin-bottom:12px"><div style="border-top:1px solid #1e1e2c;padding-top:12px;margin-bottom:10px"><div class="lbl">สำรอง/กู้คืน</div><button class="main-btn" onclick="fExportBackup()" style="background:#3b82f6;margin-bottom:6px">📤 Export Backup</button><label style="display:block;width:100%;padding:11px;border-radius:12px;background:#0d0d16;color:#f0ede8;font-size:13px;font-weight:700;text-align:center;cursor:pointer;border:1px solid #1e1e2c;margin-bottom:10px">📥 Import Backup<input type="file" accept=".json" onchange="fImportBackup(event)" style="display:none"></label></div><div style="border-top:1px solid #1e1e2c;padding-top:12px;margin-bottom:10px"><div style="font-size:11px;color:#ef4444;margin-bottom:7px">⚠️ ปิดเดือน</div><button class="main-btn" onclick="fCloseMonth(\''+pk+'\')" style="background:#ef4444">🔄 ปิดเดือนนี้ & เริ่มใหม่</button></div><button class="main-btn" onclick="fSaveSettings(\''+pk+'\')" style="background:#f0ede8;color:#09090f">✓ บันทึก</button><button onclick="closeModal()" style="width:100%;padding:10px;border-radius:12px;background:none;color:#555;font-size:13px;margin-top:6px">ยกเลิก</button>'); }
+function fSaveSettings(pk){ var m=document.getElementById("fs-month").value.trim();if(m)FS.pools[pk].month=m;fSave();closeModal();fRender();toast("✓ บันทึกแล้ว!"); }
+function fCloseMonth(pk){ if(!confirm("ยืนยันปิดเดือน?\nยอดเงินจะรีเซ็ตเป็น 0"))return;FS.pools[pk]=fNewPool();fSave();closeModal();fRender();toast("✓ เริ่มเดือนใหม่!","#22c55e"); }
+function fExportBackup(){ try{var b=new Blob([JSON.stringify(FS,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="food-"+todayISO()+".json";a.click();URL.revokeObjectURL(u);toast("✓ Export!");}catch(e){toast("Export ไม่ได้","#ef4444");} }
+function fImportBackup(e){ var f=e.target.files[0];if(!f)return;e.target.value="";var r=new FileReader();r.onload=function(ev){try{var d=JSON.parse(ev.target.result);d=fMigrate(d);FS=d;fCurPool=d.currentPool||"jk";fSave();closeModal();fBuildUI();fRender();toast("✓ กู้คืนสำเร็จ!","#22c55e");}catch(err){toast("อ่านไฟล์ไม่ได้","#ef4444");}};r.readAsText(f); }
+
+// ============================================================
+// INIT
+// ============================================================
+fBuildUI();
+bRender();
+renderHome();
+</script>
+</body>
+</html>
